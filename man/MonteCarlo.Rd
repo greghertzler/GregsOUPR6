@@ -466,8 +466,8 @@ at approximately the same answer both ways is reassuring.
   \subsection{Arguments}{
     \if{html}{\out{<div class="arguments">}}
     \describe{
-      \item{\code{paths}}{number of paths 1<paths<1,000,000}
-      \item{\code{skip}}{subdivide time intervals but report at times t 1<=skip<=50}
+      \item{\code{paths}}{number of paths 1<=paths<=maxpaths}
+      \item{\code{skip}}{subdivide time intervals but report at times t 1<=skip<=maxskip}
       \item{\code{seed}}{seed for random number generators -inf<seed<inf}
     }
     \if{html}{\out{</div>}}

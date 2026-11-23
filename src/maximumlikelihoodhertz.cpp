@@ -24,15 +24,16 @@ using namespace RcppParallel;
 //'
 //' The return value:
 //'
-//'     logL(4)
+//'     logL(5)
 //'
-//'  is a vector containing the LogLikelihood, NA, alpha and m-1, subset in R as:
+//'  is a vector containing vsigma, alpha, LogLikelihood, NA and m-1, subset in R as:
 //'
 //'     logL <- RcppOUPMLLogLikelihood(tau,z,rho,mu,sigma)
-//'     lnL <- logL[1]
-//'     k <- logL[2]
-//'     alpha <- logL[3]
-//'     m1 <- logL[4]
+//'     vsigma <- logL[1]
+//'     alpha <- logL[2]
+//'     lnL <- logL[3]
+//'     k <- logL[4]
+//'     m1 <- logL[5]
 //'
 //' The return value:
 //'
@@ -54,10 +55,10 @@ using namespace RcppParallel;
 //'
 //'  is a vector containing the estimated parameters, subset in R as:
 //'
-//'     theta <- RcppOUPMLNelderMead(tau,z,thetas,steps)
-//'     rho <- theta[1]
-//'     mu <- theta[2]
-//'     sigma <- theta[3]
+//'     nm <- RcppOUPMLNelderMead(tau,z,theta,steps)
+//'     rho <- nm[1]
+//'     mu <- nm[2]
+//'     sigma <- nma[3]
 //'
 //' The return value:
 //'
@@ -68,13 +69,11 @@ using namespace RcppParallel;
 //'  the R2 and P values.  In R, the results are combined into five lists:
 //'
 //'     gof <- RcppOUPMLGoodnessOfFit(tau,z,theta)
-//'     theta_e <- list(rho=gof[1,1],mu=gof[1,2],sigma=gof[1,3],varsigma=gof[1,4],lnL=gof[1,5],k=gof[1,6],alpha=gof[1,7],m1=gof[1,8])
-//'     theta_i <- list(rhor=gof[2,1],mu=gof[2,2],sigma=gof[2,3],varsigma=gof[2,4],lnLr=gof[2,5],kr=gof[2,6],alphar=gof[2,7],m1=gof[2,8])
-//'     theta_s <- list(rhor=gof[3,1],mur=gof[3,2],sigma=gof[3,3],varsigma=gof[3,4],lnLr=gof[3,5],kr=gof[3,6],alphar=gof[3,7],m1=gof[3,8])
+//'     theta_e <- list(rho=gof[1,1],mu=gof[1,2],sigma=gof[1,3],vsigma=gof[1,4],alpha=gof[1,5],lnL=gof[1,6],k=gof[1,7],m1=gof[1,8])
+//'     theta_i <- list(rhor=gof[2,1],mu=gof[2,2],sigma=gof[2,3],vsigma=gof[2,4],alphar=gof[2,5],lnLr=gof[2,6],kr=gof[2,7],m1=gof[2,8])
+//'     theta_s <- list(rhor=gof[3,1],mur=gof[3,2],sigma=gof[3,3],vsigma=gof[3,4],alphar=gof[3,5],lnLr=gof[3,6],kr=gof[3,7],m1=gof[3,8])
 //'     Inv <- list(R2=gof[2,9],PVal=gof[2,10])
 //'     SBM <- list(R2=gof[3,9],Pval=gof[3,10])
-//'
-//' The fourth column contains varsigma.  If it exists, varsigma is the long-term variance, sigma/sqrt(2rho).
 //'
 //' The return value:
 //'
@@ -392,7 +391,7 @@ struct ROMLPlnL : public Worker
 //' @param  rho   rate parameter 0<=rho<inf
 //' @param  mu    location parameter -inf<mu<inf
 //' @param  sigma scale parameter -inf<sigma<inf
-//' @return logL(4) <- RcppOUPMLLogLikelihood()
+//' @return logL(5) <- RcppOUPMLLogLikelihood()
 //' @export
 // [[Rcpp::export]]
 NumericVector RcppOUPMLLogLikelihood(NumericVector tau, NumericVector z, double rho, double mu, double sigma)
@@ -400,16 +399,17 @@ NumericVector RcppOUPMLLogLikelihood(NumericVector tau, NumericVector z, double 
   std::size_t m = tau.size();
   double sgma = std::abs(sigma);
   if(sgma < 0.000001) { sgma = 0.000001; }
-  NumericVector logL(4);
-  logL[1] = NA_REAL;
-  logL[3] = m-1;
+  NumericVector logL(5);
+  logL[3] = NA_REAL;
+  logL[4] = m-1;
   if(std::abs(rho) < 0.0000000001)
   {
+    logL[0] = NA_REAL;
+    logL[1] = 1.0;
 #ifdef USE_PARALLEL
     ROMLPlnLrhozero worker(tau,z,sgma);
     parallelReduce(0,m-1,worker);
-    logL[0] = worker.logL;
-    logL[2] = 1.0;
+    logL[2] = worker.logL;
 #else
     for(std::size_t i = 0; i < m-1; i++)
     {
@@ -417,18 +417,18 @@ NumericVector RcppOUPMLLogLikelihood(NumericVector tau, NumericVector z, double 
       double variance = sgma*sgma*(tau[i+1]-tau[i]);
       double lnu = -0.5*std::log(2*3.14159265358979*variance);
       double v = 0.5*(z[i+1]-mean)*(z[i+1]-mean)/variance;
-      logL[0] += lnu-v;
+      logL[2] += lnu-v;
     }
-    logL[2] = 0.5;
 #endif
   }
   else
   {
+    logL[0] = sgma/std::sqrt(2*rho);
 #ifdef USE_PARALLEL
     ROMLPlnL worker(tau,z,rho,mu,sgma);
     parallelReduce(0,m-1,worker);
-    logL[0] = worker.logL;
-    logL[2] = 0.5*worker.alpha/(m-1);
+    logL[2] = worker.logL;
+    logL[1] = 0.5*worker.alpha/(m-1);
 #else
     for(std::size_t i = 0; i < m-1; i++)
     {
@@ -436,10 +436,10 @@ NumericVector RcppOUPMLLogLikelihood(NumericVector tau, NumericVector z, double 
       double variance = sgma*sgma/(2*rho)*(1-std::exp(-2*rho*(tau[i+1]-tau[i])));
       double lnu = -0.5*std::log(2*3.14159265358979*variance);
       double v = 0.5*(z[i+1]-mean)*(z[i+1]-mean)/variance;
-      logL[0] += lnu-v;
-      logL[2] += 1+std::exp(-2*rho*(tau[i+1]-tau[i]));
+      logL[2] += lnu-v;
+      logL[1] += 1+std::exp(-2*rho*(tau[i+1]-tau[i]));
     }
-    logL[2] *= 0.5/(m-1);
+    logL[1] *= 0.5/(m-1);
 #endif
   }
   return logL;
@@ -570,7 +570,7 @@ NumericMatrix RcppOUPMLNMStart(NumericVector tau, NumericVector z, Nullable<doub
 //' @usage  RcppOUPMLNelderMead(tau,z,theta,steps)
 //' @param  tau   vector of times
 //' @param  z     vector of states
-//' @param  theta vector containing rho, mu and sigma
+//' @param  theta vector containing starting values for rho, mu and sigma
 //' @param  steps vector of 0's or 1's, 0 for fixed, 1 for variable
 //' @return theta(3) <- RcppOUPMLNelderMead()
 //' @export
@@ -930,7 +930,7 @@ struct ROMLPGoF : public Worker
 //' @usage  RcppOUPMLGoodnessOfFit(tau,z,theta)
 //' @param  tau   vector of times
 //' @param  z     vector of states
-//' @param  theta vector with rho,mu,sigma,lnL,k,alpha,m1
+//' @param  theta vector with rho,mu,sigma,vsigma,alpha,lnL,k,m1
 //' @return gof(3,10) <- RcppOUPMLGoodnessOfFit()
 //' @export
 // [[Rcpp::export]]
@@ -964,24 +964,24 @@ NumericMatrix RcppOUPMLGoodnessOfFit(NumericVector tau, NumericVector z, Numeric
   gof(0,0) = theta[0];
   gof(0,1) = theta[1];
   gof(0,2) = theta[2];
-  gof(0,3) = theta[2]/sqrt(2*theta[0]);
-  gof(0,4) = theta[3];
-  gof(0,5) = theta[4];
-  gof(0,6) = theta[5];
-  gof(0,7) = theta[6];
+  gof(0,3) = theta[3];
+  gof(0,4) = theta[4];
+  gof(0,5) = theta[5];
+  gof(0,6) = theta[6];
+  gof(0,7) = theta[7];
   gof(0,8) = NA_REAL;
   gof(0,9) = NA_REAL;
   double lnLinv = -0.5*(m-1)*(std::log(2*3.14159265358979*invsq)+1);
-  double upsinv = 2*(theta[3]-lnLinv);
+  double upsinv = 2*(theta[5]-lnLinv);
   double lnLsbm = -0.5*(m-1)*(std::log(2*3.14159265358979*sbmsq)+1)-0.5*sumlntau;
-  double upssbm = 2*(theta[3]-lnLsbm);
+  double upssbm = 2*(theta[5]-lnLsbm);
   gof(1,0) = NA_REAL;
   gof(1,1) = sum;
   gof(1,2) = NA_REAL;
   gof(1,3) = std::sqrt(invsq);
-  gof(1,4) = lnLinv;
-  gof(1,5) = 2;
-  gof(1,6) = 0.5;
+  gof(1,4) = 0.5;
+  gof(1,5) = lnLinv;
+  gof(1,6) = 2;
   gof(1,7) = m-1;
   if(upsinv < 0)
   {
@@ -990,16 +990,16 @@ NumericMatrix RcppOUPMLGoodnessOfFit(NumericVector tau, NumericVector z, Numeric
   }
   else
   {
-    gof(1,8) = 1-std::exp(-std::log(2)*0.5*upsinv/(theta[5]*(m-1)));
-    gof(1,9) = GammaBigRatio(theta[5]*(m-1),0.5*upsinv);
+    gof(1,8) = 1-std::exp(-std::log(2)*0.5*upsinv/(theta[4]*(m-1)));
+    gof(1,9) = GammaBigRatio(theta[4]*(m-1),0.5*upsinv);
   }
   gof(2,0) = 0.0;
   gof(2,1) = NA_REAL;
   gof(2,2) = std::sqrt(sbmsq);
   gof(2,3) = NA_REAL;
-  gof(2,4) = lnLsbm;
-  gof(2,5) = 1;
-  gof(2,6) = 1.0;
+  gof(2,4) = 1.0;
+  gof(2,5) = lnLsbm;
+  gof(2,6) = 1;
   gof(2,7) = m-1;
   if(upssbm < 0)
   {
@@ -1008,22 +1008,22 @@ NumericMatrix RcppOUPMLGoodnessOfFit(NumericVector tau, NumericVector z, Numeric
   }
   else
   {
-    gof(2,8) = 1-std::exp(-std::log(2)*0.5*upssbm/(theta[5]*(m-1)));
-    gof(2,9) = GammaBigRatio(theta[5]*(m-1),0.5*upssbm);
+    gof(2,8) = 1-std::exp(-std::log(2)*0.5*upssbm/(theta[4]*(m-1)));
+    gof(2,9) = GammaBigRatio(theta[4]*(m-1),0.5*upssbm);
   }
   return gof;
 }
 
 //' @rdname MaximumLikelihood_Rcpp
-//' @usage  RcppOUPMLLikelihoodRatioTest(lnL,alpha,m,lnLr)
-//' @param  lnL   log likelihood of estimates lnL<0
+//' @usage  RcppOUPMLLikelihoodRatioTest(alpha,lnL,lnLr,m)
 //' @param  alpha identifies the distribution of lnL 0.5<alpha<1
-//' @param  m     number of times t in the data set
+//' @param  lnL   log likelihood of estimates lnL<0
 //' @param  lnLr  the log likelihood for restricted parameters lnLr<=lnL
+//' @param  m     number of times t in the data set
 //' @return lrt(2) <- RcppOUPMLLikelihoodRatioTest()
 //' @export
 // [[Rcpp::export]]
-NumericVector RcppOUPMLLikelihoodRatioTest(double lnL, double alpha, double m, double lnLr)
+NumericVector RcppOUPMLLikelihoodRatioTest(double alpha, double lnL, double lnLr, double m)
 {
   NumericVector lrt(2);
   double upsilon = 2*(lnL-lnLr);

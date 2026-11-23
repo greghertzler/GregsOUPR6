@@ -583,16 +583,16 @@ BEGIN_RCPP
 END_RCPP
 }
 // RcppOUPMLLikelihoodRatioTest
-NumericVector RcppOUPMLLikelihoodRatioTest(double lnL, double alpha, double m, double lnLr);
-RcppExport SEXP _GregsOUPR6_RcppOUPMLLikelihoodRatioTest(SEXP lnLSEXP, SEXP alphaSEXP, SEXP mSEXP, SEXP lnLrSEXP) {
+NumericVector RcppOUPMLLikelihoodRatioTest(double alpha, double lnL, double lnLr, double m);
+RcppExport SEXP _GregsOUPR6_RcppOUPMLLikelihoodRatioTest(SEXP alphaSEXP, SEXP lnLSEXP, SEXP lnLrSEXP, SEXP mSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< double >::type lnL(lnLSEXP);
     Rcpp::traits::input_parameter< double >::type alpha(alphaSEXP);
-    Rcpp::traits::input_parameter< double >::type m(mSEXP);
+    Rcpp::traits::input_parameter< double >::type lnL(lnLSEXP);
     Rcpp::traits::input_parameter< double >::type lnLr(lnLrSEXP);
-    rcpp_result_gen = Rcpp::wrap(RcppOUPMLLikelihoodRatioTest(lnL, alpha, m, lnLr));
+    Rcpp::traits::input_parameter< double >::type m(mSEXP);
+    rcpp_result_gen = Rcpp::wrap(RcppOUPMLLikelihoodRatioTest(alpha, lnL, lnLr, m));
     return rcpp_result_gen;
 END_RCPP
 }

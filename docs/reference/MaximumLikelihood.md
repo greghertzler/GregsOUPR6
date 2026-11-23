@@ -651,7 +651,7 @@ Calculate the log likelihood of estimates
 
 #### Returns
 
-list(rho,mu,sigma,lnL,k,alpha,m1)
+list(rho,mu,sigma,vsigma,alpha,lnL,k,m1)
 
 ------------------------------------------------------------------------
 
@@ -713,8 +713,8 @@ Calculate unrestricted or restricted maximum likelihood estimates
 
 #### Returns
 
-list(rhohat,muhat,sigmahat,lnLu,ku,alphau,m1) or
-list(rhor,mur,sigmar,lnLr,kr,alphar,m1)
+list(rhohat,muhat,sigmahat,vsigmau,alpha,lnLu,kuu,m1) or
+list(rhor,mur,sigmar,vsigmar,alphar,lnLr,kr,m1)
 
 ------------------------------------------------------------------------
 

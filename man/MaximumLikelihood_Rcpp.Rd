@@ -17,7 +17,7 @@ RcppOUPMLNelderMead(tau,z,theta,steps)
 
 RcppOUPMLGoodnessOfFit(tau,z,theta)
 
-RcppOUPMLLikelihoodRatioTest(lnL,alpha,m,lnLr)
+RcppOUPMLLikelihoodRatioTest(alpha,lnL,lnLr,m)
 }
 \arguments{
 \item{tau}{vector of times}
@@ -42,20 +42,20 @@ RcppOUPMLLikelihoodRatioTest(lnL,alpha,m,lnLr)
 
 \item{sigmas}{optional starting value the scale parameter -inf<sigmas<inf}
 
-\item{theta}{vector with rho,mu,sigma,lnL,k,alpha,m1}
+\item{theta}{vector with rho,mu,sigma,vsigma,alpha,lnL,k,m1}
 
 \item{steps}{vector of 0's or 1's, 0 for fixed, 1 for variable}
 
-\item{lnL}{log likelihood of estimates lnL<0}
-
 \item{alpha}{identifies the distribution of lnL 0.5<alpha<1}
 
-\item{m}{number of times t in the data set}
+\item{lnL}{log likelihood of estimates lnL<0}
 
 \item{lnLr}{the log likelihood for restricted parameters lnLr<=lnL}
+
+\item{m}{number of times t in the data set}
 }
 \value{
-logL(4) <- RcppOUPMLLogLikelihood()
+logL(5) <- RcppOUPMLLogLikelihood()
 
 start(2,4) <- RcppOUPMLNMStart()
 
@@ -78,16 +78,17 @@ shown for information.  Of course, do not include them in R calls.  For example:
 
 The return value:
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{logL(4)
+\if{html}{\out{<div class="sourceCode">}}\preformatted{logL(5)
 }\if{html}{\out{</div>}}
 
-is a vector containing the LogLikelihood, NA, alpha and m-1, subset in R as:
+is a vector containing vsigma, alpha, LogLikelihood, NA and m-1, subset in R as:
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{logL <- RcppOUPMLLogLikelihood(tau,z,rho,mu,sigma)
-lnL <- logL[1]
-k <- logL[2]
-alpha <- logL[3]
-m1 <- logL[4]
+vsigma <- logL[1]
+alpha <- logL[2]
+lnL <- logL[3]
+k <- logL[4]
+m1 <- logL[5]
 }\if{html}{\out{</div>}}
 
 The return value:
@@ -113,10 +114,10 @@ The return value:
 
 is a vector containing the estimated parameters, subset in R as:
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{theta <- RcppOUPMLNelderMead(tau,z,thetas,steps)
-rho <- theta[1]
-mu <- theta[2]
-sigma <- theta[3]
+\if{html}{\out{<div class="sourceCode">}}\preformatted{nm <- RcppOUPMLNelderMead(tau,z,theta,steps)
+rho <- nm[1]
+mu <- nm[2]
+sigma <- nma[3]
 }\if{html}{\out{</div>}}
 
 The return value:
@@ -129,14 +130,12 @@ estimates are in row 1 and the Scaled Brownian Motion estimates are in row 2.  T
 the R2 and P values.  In R, the results are combined into five lists:
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{gof <- RcppOUPMLGoodnessOfFit(tau,z,theta)
-theta_e <- list(rho=gof[1,1],mu=gof[1,2],sigma=gof[1,3],varsigma=gof[1,4],lnL=gof[1,5],k=gof[1,6],alpha=gof[1,7],m1=gof[1,8])
-theta_i <- list(rhor=gof[2,1],mu=gof[2,2],sigma=gof[2,3],varsigma=gof[2,4],lnLr=gof[2,5],kr=gof[2,6],alphar=gof[2,7],m1=gof[2,8])
-theta_s <- list(rhor=gof[3,1],mur=gof[3,2],sigma=gof[3,3],varsigma=gof[3,4],lnLr=gof[3,5],kr=gof[3,6],alphar=gof[3,7],m1=gof[3,8])
+theta_e <- list(rho=gof[1,1],mu=gof[1,2],sigma=gof[1,3],vsigma=gof[1,4],alpha=gof[1,5],lnL=gof[1,6],k=gof[1,7],m1=gof[1,8])
+theta_i <- list(rhor=gof[2,1],mu=gof[2,2],sigma=gof[2,3],vsigma=gof[2,4],alphar=gof[2,5],lnLr=gof[2,6],kr=gof[2,7],m1=gof[2,8])
+theta_s <- list(rhor=gof[3,1],mur=gof[3,2],sigma=gof[3,3],vsigma=gof[3,4],alphar=gof[3,5],lnLr=gof[3,6],kr=gof[3,7],m1=gof[3,8])
 Inv <- list(R2=gof[2,9],PVal=gof[2,10])
 SBM <- list(R2=gof[3,9],Pval=gof[3,10])
 }\if{html}{\out{</div>}}
-
-The fourth column contains varsigma.  If it exists, varsigma is the long-term variance, sigma/sqrt(2rho).
 
 The return value:
 

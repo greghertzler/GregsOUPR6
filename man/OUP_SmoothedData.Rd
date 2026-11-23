@@ -17,7 +17,7 @@ Monte Carlo simulation to demonstrate the effect of smoothing on parameter estim
 \item G uno-G nueve: nine successively smoother paths
 }
 
-Simulated data is smoothed ten times.  First, the parameters are estimated
+Simulated data is smoothed nine times.  First, the parameters are estimated
 and the means calculated for each observation. Then the calculated means
 are used, as if they are data, in a subsequent estimation. Means are
 calculated again and used in the next estimation and so on ten times.

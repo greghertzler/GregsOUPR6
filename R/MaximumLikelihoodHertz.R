@@ -175,6 +175,8 @@ MaximumLikelihood <- R6::R6Class("MaximumLikelihood",
       z <- c(30,27.49,24.08,23.45,24.72,21.5,22.15,21.05,27.9,27.71,33.01,30.55,32.42,26.43,24.37,23.22,17.02,17.89,20.04,17.9,19.52,16.78,16.13,16.91,13.92,15.02,13.04,8.19,10.62,12.04,10.39,11.94,14.62,6.61,1.7,1.71,-0.22,-2.69,1.69,-2.98,0.19,3.36,-0.3,-1.24,-4.35,-5.14,-14.63,-14.25,-19.83,-20.51,-20.98,-17.14,-18.94,-21.53,-25.73,-23.74,-24.57,-20.15,-22.54,-20.45,-17.59,-19.29,-21.85,-23.17,-23.8,-27.92,-26.87,-24.97,-17.32,-13.92,-13.49,-11.5,-9.23,-10.3,-9.54,-7.25,-4.04,-9.64,-9.42,-7.87,-6.86,-6.68,-9.03,-20.15,-19.21,-20.75,-21.07,-17.12,-9.99,-12.91,-12.19,-11.42,-8.96,-13.32,-17.8,-21.72,-26.66,-29.16,-28.77,-28.06,-22.83,-24.47,-29.79,-31.28,-34.05,-36.76,-38.97,-39.09,-32.89,-32.89,-31.25,-32.98,-36.19,-36.12,-40.74,-40.57,-42.75,-40.7,-38.5,-38.91,-40.66,-45.96,-48.73,-49.76,-48.19,-47.9,-47.73,-43.19,-41.62,-41.96,-42.98,-44.98,-41.98,-40.65,-36.21,-33.61,-33.73,-29.53,-34.07,-37.05,-33.84,-29.71,-29.24,-30.83,-26.19,-28.73,-30.27,-32.39,-30.3,-25.83,-29.39,-27.64,-25.63,-23.81,-23.34,-18.32,-16.53,-13.82,-13.74,-13.28,-16.98,-13,-13.03,-14.26,-16.94,-15.62,-13.54,-19.63,-14.06,-17.23,-17.6,-19.67,-19.87,-20.65,-14.42,-10.23)
       private$timeseries <- data.frame(tau=tau,z=z)
       private$timeseries_info <- list(tbeg=20,tend=30,dataname="Default",timename="time",statename="state",estimation="Unrestricted")
+      # estimates ----
+      private$theta <- list(rho=0.459755421,mu=-22.8712176,sigma=13.7350886,vsigma=14.32362815,alpha=0.9746853499,LnL=-447.7889218,k=3,m1=175)
       # plot info ----
       plotfont <- list(family="Cambria",size=14)
       plotfile <- list(format="png",width=640,height=480)
@@ -721,7 +723,7 @@ MaximumLikelihood <- R6::R6Class("MaximumLikelihood",
     #' @param df     data frame containing columns for tau and z
     #' @param taucol index of a column containing tau
     #' @param zcol   index of a column containing z
-    #' @return list(rho,mu,sigma,lnL,k,alpha,m1)
+    #' @return list(rho,mu,sigma,vsigma,alpha,lnL,k,m1)
     LogLikelihood = function(rho=NULL,mu=NULL,sigma=NULL,df=NULL,taucol=NULL,zcol=NULL)
     {
       # set / get ----
@@ -739,7 +741,7 @@ MaximumLikelihood <- R6::R6Class("MaximumLikelihood",
       if(is.null(theta))
       {
         logL <- RcppOUPMLLogLikelihood(tau,z,rho,mu,sigma)
-        theta <- list(rho=rho,mu=mu,sigma=sigma,lnL=logL[1],k=logL[2],alpha=logL[3],m1=logL[4])
+        theta <- list(rho=rho,mu=mu,sigma=sigma,vsigma=logL[1],alpha=logL[2],lnL=logL[3],k=logL[4],m1=logL[5])
         private$theta_l <- theta
       }
       private$theta <- theta
@@ -750,7 +752,7 @@ MaximumLikelihood <- R6::R6Class("MaximumLikelihood",
         timename <- private$timeseries_info[[4]]
         statename <- private$timeseries_info[[5]]
         estimation <- private$timeseries_info[[6]]
-        clip <- rbind(c("Maximum Likelihood",""),c("Log Likelihood",""),c("File:",dataname),c("Time:",timename),c("State:",statename),c("rho",theta[1]),c("mu",theta[2]),c("sigma",theta[3]),c("lnL",theta[4]),c("k",theta[5]),c("alpha",theta[6]),c("m1",theta[7]))
+        clip <- rbind(c("Maximum Likelihood",""),c("Log Likelihood",""),c("File:",dataname),c("Time:",timename),c("State:",statename),c("rho",theta[1]),c("mu",theta[2]),c("sigma",theta[3]),c("vsigma",theta[4]),c("alpha",theta[5]),c("lnL",theta[6]),c("k",theta[7]),c("m1",theta[8]))
         private$CopyToClipboard(clip)
       }
       return(theta)
@@ -766,7 +768,7 @@ MaximumLikelihood <- R6::R6Class("MaximumLikelihood",
     #' @param rhos    starting value for the rate parameter 0<=rhos<inf
     #' @param mus     starting value for the location parameter -inf<mus<inf
     #' @param sigmas  starting value the scale parameter -inf<sigmas<inf
-    #' @return list(rhohat,muhat,sigmahat,lnLu,ku,alphau,m1) or list(rhor,mur,sigmar,lnLr,kr,alphar,m1)
+    #' @return list(rhohat,muhat,sigmahat,vsigmau,alpha,lnLu,kuu,m1) or list(rhor,mur,sigmar,vsigmar,alphar,lnLr,kr,m1)
     Estimates = function(df=NULL,taucol=NULL,zcol=NULL,rhor=NULL,mur=NULL,sigmar=NULL,rhos=NULL,mus=NULL,sigmas=NULL)
     {
       # set / get ----
@@ -803,16 +805,17 @@ MaximumLikelihood <- R6::R6Class("MaximumLikelihood",
         mu <- nm[2]
         sigma <- nm[3]
         logL <- RcppOUPMLLogLikelihood(tau,z,rho,mu,sigma)
-        lnL <- logL[1]
-        alpha <- logL[3]
-        m1 <-logL[4]
+        vsigma <- logL[1]
+        alpha <- logL[2]
+        lnL <- logL[3]
+        m1 <-logL[5]
       # reset and set ----
         if(nmstart[2,1] != 0 && nmstart[2,2] != 0 && nmstart[2,3] != 0)
         {
           private$oup_params_start$rhos <- rho
           private$oup_params_start$mus <- mu
           private$oup_params_start$sigmas <- sigma
-          theta <- list(rhohat=rho,muhat=mu,sigmahat=sigma,lnLu=lnL,ku=nk,alphau=alpha,m1=m1)
+          theta <- list(rhohat=rho,muhat=mu,sigmahat=sigma,vsigmau=vsigma,alphau=alpha,lnLu=lnL,ku=nk,m1=m1)
           private$theta_u <- theta
         }
         else
@@ -823,7 +826,7 @@ MaximumLikelihood <- R6::R6Class("MaximumLikelihood",
           else { theta <- append(theta,list(mur=mu)) }
           if(nmstart[2,3] != 0) { theta <- append(theta,list(sigmabar=sigma)) }
           else { theta <- append(theta,list(sigmar=sigma)) }
-          theta <- append(theta,list(lnLr=lnL,kr=nk,alphar=alpha,m1=m1))
+          theta <- append(theta,list(vsigmar=vsigma,alphar=alpha,lnLr=lnL,kr=nk,m1=m1))
           private$theta_r <- theta
         }
       }
@@ -839,7 +842,7 @@ MaximumLikelihood <- R6::R6Class("MaximumLikelihood",
         timename <- private$timeseries_info[[4]]
         statename <- private$timeseries_info[[5]]
         estimation <- private$timeseries_info[[6]]
-        clip <- rbind(c("Maximum Likelihood",""),c("Estimates",""),c("File:",dataname),c("Time:",timename),c("State:",statename),c(estimation,""),c(names[1],theta[1]),c(names[2],theta[2]),c(names[3],theta[3]),c(names[4],theta[4]),c(names[5],theta[5]),c(names[6],theta[6]),c(names[7],theta[7]))
+        clip <- rbind(c("Maximum Likelihood",""),c("Estimates",""),c("File:",dataname),c("Time:",timename),c("State:",statename),c(estimation,""),c(names[1],theta[1]),c(names[2],theta[2]),c(names[3],theta[3]),c(names[4],theta[4]),c(names[5],theta[5]),c(names[6],theta[6]),c(names[7],theta[7]),c(names[8],theta[8]))
         private$CopyToClipboard(clip)
       }
       return(theta)
@@ -872,14 +875,14 @@ MaximumLikelihood <- R6::R6Class("MaximumLikelihood",
         if(is.null(theta))
         {
           logL <- RcppOUPMLLogLikelihood(tau,z,rho,mu,sigma)
-          theta <- list(rho=rho,mu=mu,sigma=sigma,lnL=logL[1],k=logL[2],alpha=logL[3],m1=logL[4])
+          theta <- list(rho=rho,mu=mu,sigma=sigma,vsigma=logL[1],alpha=logL[2],lnL=logL[3],k=logL[4],m1=logL[5])
           private$theta_l <- theta
           private$theta <- theta
         }
         gof <- RcppOUPMLGoodnessOfFit(tau,z,unlist(theta))
-        theta_e <- list(rho=gof[1,1],mu=gof[1,2],sigma=gof[1,3],varsigma=gof[1,4],lnL=gof[1,5],k=gof[1,6],alpha=gof[1,7],m1=gof[1,8])
-        theta_i <- list(rhor=gof[2,1],mu=gof[2,2],sigma=gof[2,3],varsigma=gof[2,4],lnLr=gof[2,5],kr=gof[2,6],alphar=gof[2,7],m1=gof[2,8])
-        theta_s <- list(rhor=gof[3,1],mur=gof[3,2],sigma=gof[3,3],varsigma=gof[3,4],lnLr=gof[3,5],kr=gof[3,6],alphar=gof[3,7],m1=gof[3,8])
+        theta_e <- list(rho=gof[1,1],mu=gof[1,2],sigma=gof[1,3],vsigma=gof[1,4],alpha=gof[1,5],lnL=gof[1,6],k=gof[1,7],m1=gof[1,8])
+        theta_i <- list(rhor=gof[2,1],mu=gof[2,2],sigma=gof[2,3],vsigmar=gof[2,4],alphar=gof[2,5],lnLr=gof[2,6],kr=gof[2,7],m1=gof[2,8])
+        theta_s <- list(rhor=gof[3,1],mur=gof[3,2],sigma=gof[3,3],vsigmar=gof[3,4],alphar=gof[3,5],lnLr=gof[3,6],kr=gof[3,7],m1=gof[3,8])
         Inv <- list(R2=gof[2,9],PVal=gof[2,10])
         SBM <- list(R2=gof[3,9],Pval=gof[3,10])
         goodness <- list(theta_e=theta_e,theta_i=theta_i,theta_s=theta_s,Inv=Inv,SBM=SBM)
@@ -897,7 +900,7 @@ MaximumLikelihood <- R6::R6Class("MaximumLikelihood",
         timename <- private$timeseries_info[[4]]
         statename <- private$timeseries_info[[5]]
         estimation <- private$timeseries_info[[6]]
-        clip <- rbind(c("Maximum Likelihood",rep("",3)),c("Goodness of Fit",rep("",3)),c("File:",dataname,rep("",2)),c("Time:",timename,rep("",2)),c("State:",statename,rep("",2)),c("Inv R2",Inv[[1]],rep("",2)),c("Inv 1-P",Inv[[2]],rep("",2)),c("SBM R2",SBM[[1]],rep("",2)),c("SBM 1-P",SBM[[2]],rep("",2)),c("",estimation,"Invariant","Scaled BM"),c("rho",theta_e[1],theta_i[1],theta_s[1]),c("mu",theta_e[2],theta_i[2],theta_s[2]),c("sigma",theta_e[3],theta_i[3],theta_s[3]),c("varsigma",theta_e[4],theta_i[4],theta_s[4]),c("lnL",theta_e[5],theta_i[5],theta_s[5]),c("k",theta_e[6],theta_i[6],theta_s[6]),c("alpha",theta_e[7],theta_i[7],theta_s[7]),c("m1",theta_e[8],theta_i[8],theta_s[8]))
+        clip <- rbind(c("Maximum Likelihood",rep("",3)),c("Goodness of Fit",rep("",3)),c("File:",dataname,rep("",2)),c("Time:",timename,rep("",2)),c("State:",statename,rep("",2)),c("Inv R2",Inv[[1]],rep("",2)),c("Inv 1-P",Inv[[2]],rep("",2)),c("SBM R2",SBM[[1]],rep("",2)),c("SBM 1-P",SBM[[2]],rep("",2)),c("",estimation,"Invariant","Scaled BM"),c("rho",theta_e[1],theta_i[1],theta_s[1]),c("mu",theta_e[2],theta_i[2],theta_s[2]),c("sigma",theta_e[3],theta_i[3],theta_s[3]),c("vsigma",theta_e[4],theta_i[4],theta_s[4]),c("alpha",theta_e[5],theta_i[5],theta_s[5]),c("lnL",theta_e[6],theta_i[6],theta_s[6]),c("k",theta_e[7],theta_i[7],theta_s[7]),c("m1",theta_e[8],theta_i[8],theta_s[8]))
         private$CopyToClipboard(clip)
       }
       return(goodness)
@@ -935,24 +938,26 @@ MaximumLikelihood <- R6::R6Class("MaximumLikelihood",
           private$theta <- theta
           private$timeseries_info[[6]] <- estimation
         }
-        lnLu <- theta_u[[4]]
-        alpha <- theta_u[[6]]
-        m <- theta_u[[7]]+1
-        lnLr <- theta[[4]]
-        lrt <- RcppOUPMLLikelihoodRatioTest(lnLu,alpha,m,lnLr)
+        alpha <- theta_u[[5]]
+        lnLu <- theta_u[[6]]
+        lnLr <- theta[[6]]
+        m <- theta_u[[8]]+1
+        lrt <- RcppOUPMLLikelihoodRatioTest(alpha,lnLu,lnLr,m)
         likelyratio <- list(theta_u=theta_u,theta=theta,R2=lrt[1],Pval=lrt[2])
         private$likelyratio <- likelyratio
       }
       # copy ----
       if(copyit == TRUE)
       {
+        theta_u <- likelyratio[[1]]
+        theta <- likelyratio[[2]]
         R2 <- likelyratio[[3]]
         Pval <- likelyratio[[4]]
         dataname <- private$timeseries_info[[3]]
         timename <- private$timeseries_info[[4]]
         statename <- private$timeseries_info[[5]]
         estimation <- private$timeseries_info[[6]]
-        clip <- rbind(c("Maximum Likelihood",rep("",2)),c("Likelihood Ratio Test",rep("",2)),c("File:",dataname,""),c("Time:",timename,""),c("State:",statename,""),c("R2",R2,""),c("1-P",Pval,""),c("","Unrestricted",estimation),c("rho",theta_u[1],theta[1]),c("mu",theta_u[2],theta[2]),c("sigma",theta_u[3],theta[3]),c("lnL",theta_u[4],theta[4]),c("k",theta_u[5],theta[5]),c("alpha",theta_u[6],theta[6]),c("m1",theta_u[7],theta[7]))
+        clip <- rbind(c("Maximum Likelihood",rep("",2)),c("Likelihood Ratio Test",rep("",2)),c("File:",dataname,""),c("Time:",timename,""),c("State:",statename,""),c("R2",R2,""),c("1-P",Pval,""),c("","Unrestricted",estimation),c("rho",theta_u[1],theta[1]),c("mu",theta_u[2],theta[2]),c("sigma",theta_u[3],theta[3]),c("vsigma",theta_u[4],theta[4]),c("alpha",theta_u[5],theta[5]),c("lnL",theta_u[8],theta[8]),c("k",theta_u[7],theta[7]),c("m1",theta_u[8],theta[8]))
         private$CopyToClipboard(clip)
       }
       return(likelyratio)
@@ -1046,6 +1051,8 @@ MaximumLikelihood <- R6::R6Class("MaximumLikelihood",
       z <- private$timeseries[[2]]
       rho <- private$oup_params[[1]]
       mu <- private$oup_params[[2]]
+      vsigma <- private$theta[[4]]
+      alpha <- private$theta[[5]]
       sigma <- private$oup_params[[3]]
       tbeg <- private$timeseries_info[[1]]
       tend <- private$timeseries_info[[2]]
@@ -1116,7 +1123,7 @@ MaximumLikelihood <- R6::R6Class("MaximumLikelihood",
       esym <- "</span>"
       if(labels == TRUE)
       {
-        syms <- paste(sep="",bsml,"(",bsym,"<i>r</i>=",esym,format(rho,digits=4),",",bsym,"<i>m</i>=",esym,format(mu,digits=4),",",bsym,"<i>s</i>=",esym,format(sigma,digits=4),")",esml)
+        syms <- paste(sep="",bsml,"(",bsym,"<i>r</i>=",esym,format(rho,digits=4),",",bsym,"<i>m</i>=",esym,format(mu,digits=4),",",bsym,"<i>s</i>=",esym,format(sigma,digits=4),",","<i>\u03C2</i>",bsym,"=",esym,format(vsigma,digits=4),",",bsym,"<i>a</i>=",esym,format(alpha,digits=4),")",esml)
         if(is.null(title)) { title <- paste(sep=":  ",dataname,estimation) }
         if(is.null(xaxis)) { xaxis <- paste(sep="",bsym,"<i>t</i>",esym," (",timename,")<br>",syms) }
         else{ xaxis <- paste(sep="",xaxis,"<br>",syms) }

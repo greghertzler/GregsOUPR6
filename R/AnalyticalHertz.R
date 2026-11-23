@@ -1397,22 +1397,8 @@ Analytical <- R6::R6Class("Analytical",
       }
       else { ydif <- 0.001 }
       yby <- ydif/100
-      ydif <- 0.5*(x+mu)
-      if(abs(ydif) > 0)
-      {
-        yscale <- 1
-        if(abs(ydif) < 1)
-        {
-          while(abs(ydif) < yscale) { yscale <- yscale/10 }
-          ydif <- round(ydif/yscale,yrnd-1)*yscale
-        }
-        else
-        {
-          while(abs(ydif) > yscale) { yscale <- 10*yscale }
-          ydif <- round(ydif/yscale,yrnd)*yscale
-        }
-      }
-      yfrom <- ydif-50*yby
+      if(x < mu) { yfrom <- x-(50-round((mu-x)/ydif*50,0))*yby }
+      else { yfrom <- x-(50+round((x-mu)/ydif*50,0))*yby }
       yto <- yfrom+100*yby
       yseq <- seq(from=yfrom,to=yto,by=yby)
       self$set_y_stoch_args(tseq,yseq,NULL,NULL,NULL,NULL)

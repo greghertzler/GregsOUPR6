@@ -3436,6 +3436,7 @@ MonteCarlo <- R6::R6Class("MonteCarlo",
       densities <- private$p #no plot or copy
       if(is.null(densities)) { densities <- self$Density(who="MC")[[1]] }
       m <- length(t)
+      n <- length(y)
       s <- t[1]
       Inx <- index(t,tbeg,tend)
       Ixbeg <- Inx[[1]]
@@ -3489,7 +3490,7 @@ MonteCarlo <- R6::R6Class("MonteCarlo",
           bowtiemarker <- list(color=red$c,size=20,symbol="bowtie")
           heatgradient <- list(c(0,gry$a),c(0.003,red$a),c(0.006,red$b),c(0.012,red$c),c(0.024,red$d),c(0.048,red$e),c(1,gry$e))
           imageoptions <- list(format=file$format,width=file$width,height=file$height,filename="OUP_MC_Means2Dtpaths")
-          if(means[m] < (y[1]+y[m])/2) { legendpos <- list(orientation="h",x=0.95,y=1.0,xanchor="right") }
+          if(means[m] < (y[1]+y[n])/2) { legendpos <- list(orientation="h",x=0.95,y=1.0,xanchor="right") }
           else{ legendpos <- list(orientation="h",x=0.95,y=0.15,xanchor="right") }
           fig <- plot_ly() %>%
             add_trace(.,type="heatmap",x=t,y=y,z=t(heat),name="paths",showscale=FALSE,colorscale=heatgradient,hoverinfo="skip",legendgroup="paths",showlegend=TRUE) %>%
@@ -3534,8 +3535,7 @@ MonteCarlo <- R6::R6Class("MonteCarlo",
           hourglassmarker <- list(color=red$c,size=20,symbol="hourglass")
           heatgradient <- list(c(0,gry$a),c(0.003,red$a),c(0.006,red$b),c(0.012,red$c),c(0.024,red$d),c(0.048,red$e),c(1,gry$e))
           imageoptions <- list(format=file$format,width=file$width,height=file$height,filename="OUP_MC_Means2Dypaths")
-          n <- length(y)
-          if(x < (y[1]+y[m])/2) { legendpos <- list(orientation="h",x=0.95,y=1.0,xanchor="right") }
+          if(x < (y[1]+y[n])/2) { legendpos <- list(orientation="h",x=0.95,y=1.0,xanchor="right") }
           else{ legendpos <- list(orientation="h",x=0.05,y=1.0,xanchor="left") }
           fig <- plot_ly() %>%
             add_trace(.,type="heatmap",x=y,y=t,z=heat,name="paths",showscale=FALSE,colorscale=heatgradient,hoverinfo="skip",legendgroup="paths",showlegend=TRUE) %>%
@@ -3603,6 +3603,7 @@ MonteCarlo <- R6::R6Class("MonteCarlo",
       meansminus <- means-sqrts
       varsigma2 <- sigma^2/(2*rho)
       m <- length(t)
+      n <- length(y)
       s <- t[1]
       Inx <- index(t,tbeg,tend)
       Ixbeg <- Inx[[1]]
@@ -3660,7 +3661,7 @@ MonteCarlo <- R6::R6Class("MonteCarlo",
           bowtiemarker <- list(color=red$c,size=20,symbol="bowtie")
           heatgradient <- list(c(0,gry$a),c(0.003,red$a),c(0.006,red$b),c(0.012,red$c),c(0.024,red$d),c(0.048,red$e),c(1,gry$e))
           imageoptions <- list(format=file$format,width=file$width,height=file$height,filename="OUP_MC_Variances2Dtpaths")
-          if(means[m] < (y[1]+y[m])/2) { legendpos <- list(orientation="h",x=0.95,y=1.0,xanchor="right") }
+          if(means[m] < (y[1]+y[n])/2) { legendpos <- list(orientation="h",x=0.95,y=1.0,xanchor="right") }
           else{ legendpos <- list(orientation="h",x=0.95,y=0.15,xanchor="right") }
           fig <- plot_ly() %>%
             add_trace(.,type="heatmap",x=t,y=y,z=t(heat),name="paths",showscale=FALSE,colorscale=heatgradient,hoverinfo="skip",legendgroup="paths",showlegend=TRUE) %>%
@@ -3721,8 +3722,7 @@ MonteCarlo <- R6::R6Class("MonteCarlo",
           hourglassmarker <- list(color=red$c,size=20,symbol="hourglass")
           heatgradient <- list(c(0,gry$a),c(0.003,red$a),c(0.006,red$b),c(0.012,red$c),c(0.024,red$d),c(0.048,red$e),c(1,gry$e))
           imageoptions <- list(format=file$format,width=file$width,height=file$height,filename="OUP_MC_Variances2Dypaths")
-          n <- length(y)
-          if(x < (y[1]+y[m])/2) { legendpos <- list(orientation="h",x=0.95,y=1.0,xanchor="right") }
+          if(x < (y[1]+y[n])/2) { legendpos <- list(orientation="h",x=0.95,y=1.0,xanchor="right") }
           else{ legendpos <- list(orientation="h",x=0.05,y=1.0,xanchor="left") }
           fig <- plot_ly() %>%
             add_trace(.,type="heatmap",x=y,y=t,z=heat,name="paths",showscale=FALSE,colorscale=heatgradient,hoverinfo="skip",legendgroup="paths",showlegend=TRUE) %>%
@@ -4824,12 +4824,12 @@ MonteCarlo <- R6::R6Class("MonteCarlo",
       {
         if(labels == TRUE) { lookdown <- list(text=syms,showarrow=FALSE,yref="container",y=0) }
         else { lookdown <- list(text="",showarrow=FALSE,yref="container",y=0) }
-        if(is.null(xaxis)) { xaxis <- "<i>y</i>" }
-        if(is.null(yaxis)) { yaxis <- "<i>t</i>" }
+        if(is.null(xaxis)) { xaxis <- "<i>t</i>" }
+        if(is.null(yaxis)) { yaxis <- "<i>y</i>" }
         if(is.null(zaxis)) { zaxis <- "<i>p<sub>v</sub></i>(<i>t</i>|<i>k,s,x</i>)" }
-        spy <- list(x=2.35,y=-0.85,z=0.5)
-        xview <- list(title=xaxis,color=font$color,linecolor=blu$c,linewidth=3,gridcolor=blu$c,gridwidth=2,backgroundcolor=blu$a,showbackground=walls,range=c(1.03*z[1]-0.03*z[n],1.03*z[n]-0.03*z[1]),tickmode="auto",nticks=5,zeroline=FALSE,mirror=TRUE)
-        yview <- list(title=yaxis,color=font$color,linecolor=blu$c,linewidth=3,gridcolor=blu$c,gridwidth=2,backgroundcolor=blu$a,showbackground=walls,range=c(1.03*t[1]-0.03*t[m],1.03*t[m]-0.03*t[1]),tickmode="auto",nticks=5,zeroline=FALSE,mirror=TRUE)
+        spy <- list(x=-0.85,y=-2.35,z=0.5)
+        xview <- list(title=xaxis,color=font$color,linecolor=blu$c,linewidth=3,gridcolor=blu$c,gridwidth=2,backgroundcolor=blu$a,showbackground=walls,range=c(1.03*t[1]-0.03*t[m],1.03*t[m]-0.03*t[1]),tickmode="auto",nticks=5,zeroline=FALSE,mirror=TRUE)
+        yview <- list(title=yaxis,color=font$color,linecolor=blu$c,linewidth=3,gridcolor=blu$c,gridwidth=2,backgroundcolor=blu$a,showbackground=walls,range=c(1.03*z[1]-0.03*z[n],1.03*z[n]-0.03*z[1]),tickmode="auto",nticks=5,zeroline=FALSE,mirror=TRUE)
         if(is.nan(ptmax)) { zview <- list(title=zaxis,color=font$color,linecolor=blu$c,linewidth=3,gridcolor=blu$c,gridwidth=2,backgroundcolor=blu$b,showbackground=floor,rangemode="tozero",tickmode="auto",nticks=5,mirror=TRUE) }
         else { zview <- list(title=zaxis,color=font$color,linecolor=blu$c,linewidth=3,gridcolor=blu$c,gridwidth=2,backgroundcolor=blu$b,showbackground=floor,range=c(1.03*pvmin-0.03*ptmax,1.03*ptmax-0.03*pvmin),tickmode="auto",nticks=5,mirror=TRUE) }
         view <- list(camera=list(eye=spy),xaxis=xview,yaxis=yview,zaxis=zview,aspectratio=list(x=1,y=1,z=1))
@@ -4840,15 +4840,15 @@ MonteCarlo <- R6::R6Class("MonteCarlo",
         shine <- list(ambient=0.7,diffuse=0.5,fresnel=0.2,roughness=0.5,specular=0.1)
         hover3D <- "%{x:.2f}, %{y:.2f}, %{z:.4f}<extra></extra>"
         legendpos <- list(orientation="h",x=0.5,y=0.92,xanchor="center")
-        pvmesh <- MeshCurtainChunky(rep(k,m),t,pv,rep(0,m))
+        pvmesh <- MeshCurtainChunky(t,rep(k,m),pv,rep(0,m))
         pvmarker <- list(size=4,color=blu$d)
         imageoptions <- list(format=file$format,width=file$width,height=file$width,filename="OUP_MC_VisitingTimeDensity3D")
         fig <- plot_ly() %>%
-          add_trace(.,type="surface",x=z,y=t,z=matrix(0.0,m,n),name="paths",showscale=FALSE,lighting=shine,lightposition=rise,surfacecolor=heat,colorscale=heatgradient,hoverinfo="skip",legendgroup="paths",showlegend=TRUE) %>%
-          add_trace(.,type="cone",x=x,y=0.98*t[1]+0.02*t[m],z=0,u=1,v=10.0,w=0,colorscale=conegradient,showscale=FALSE,sizemode="raw",sizeref=0.01*(t[m]-t[1]),anchor="tip",lighting=shine,lightposition=rise,hoverinfo="skip",legendgroup="paths",showlegend=FALSE) %>%
-          add_trace(.,type="cone",x=x,y=1.02*t[1]-0.02*t[m],z=0,u=1,v=-10.0,w=0,colorscale=conegradient,showscale=FALSE,sizemode="raw",sizeref=0.01*(t[m]-t[1]),anchor="tip",lighting=shine,lightposition=rise,hoverinfo="skip",legendgroup="paths",showlegend=FALSE) %>%
+          add_trace(.,type="surface",x=t,y=z,z=matrix(0.0,m,n),name="paths",showscale=FALSE,lighting=shine,lightposition=rise,surfacecolor=t(heat),colorscale=heatgradient,hoverinfo="skip",legendgroup="paths",showlegend=TRUE) %>%
+          add_trace(.,type="cone",x=0.98*t[1]+0.02*t[m],y=x,z=0,u=10.0,v=1,w=0,colorscale=conegradient,showscale=FALSE,sizemode="raw",sizeref=0.01*(t[m]-t[1]),anchor="tip",lighting=shine,lightposition=rise,hoverinfo="skip",legendgroup="paths",showlegend=FALSE) %>%
+          add_trace(.,type="cone",x=1.02*t[1]-0.02*t[m],y=x,z=0,u=-10.0,v=1,w=0,colorscale=conegradient,showscale=FALSE,sizemode="raw",sizeref=0.01*(t[m]-t[1]),anchor="tip",lighting=shine,lightposition=rise,hoverinfo="skip",legendgroup="paths",showlegend=FALSE) %>%
           add_trace(.,type="mesh3d",x=pvmesh$xvertex,y=pvmesh$yvertex,z=pvmesh$zvertex,i=pvmesh$ivertex,j=pvmesh$jvertex,k=pvmesh$kvertex,intensity=pvmesh$zvertex,name="<i>p<sub>v</sub></i>(<i>t</i>)",showscale=FALSE,lighting=shine,lightposition=rise,colorscale=gradient,reversescale=reverse,opacity=0.9,hoverinfo="skip",showlegend=TRUE) %>%
-          add_trace(.,type="scatter3d",x=rep(k,m),y=t,z=pv,name="<i>p<sub>v</sub></i>(<i>t</i>)",mode="markers",marker=pvmarker,opacity=0.0,hovertemplate=hover3D,showlegend=FALSE) %>%
+          add_trace(.,type="scatter3d",x=t,y=rep(k,m),z=pv,name="<i>p<sub>v</sub></i>(<i>t</i>)",mode="markers",marker=pvmarker,opacity=0.0,hovertemplate=hover3D,showlegend=FALSE) %>%
           config(.,toImageButtonOptions=imageoptions,modeBarButtons=private$modebar_3D,displaylogo=FALSE) %>%
           layout(.,title=lookup,annotations=lookdown,scene=view,legend=legendpos,font=font,paper_bgcolor=background,plot_bgcolor=background,margin=list(t=0,r=0,b=0,l=0))
       }
@@ -4972,12 +4972,12 @@ MonteCarlo <- R6::R6Class("MonteCarlo",
       {
         if(labels == TRUE) { lookdown <- list(text=syms,showarrow=FALSE,yref="container",y=0) }
         else { lookdown <- list(text="",showarrow=FALSE,yref="container",y=0) }
-        if(is.null(xaxis)) { xaxis <- "<i>y</i>" }
-        if(is.null(yaxis)) { yaxis <- "<i>t</i>" }
+        if(is.null(xaxis)) { xaxis <- "<i>t</i>" }
+        if(is.null(yaxis)) { yaxis <- "<i>y</i>" }
         if(is.null(zaxis)) { zaxis <- "<i>P<sub>v</sub></i>(<i>t</i>|<i>k,s,x</i>)" }
-        spy <- list(x=2.35,y=-0.85,z=0.5)
-        xview <- list(title=xaxis,color=font$color,linecolor=grn$c,linewidth=3,gridcolor=grn$c,gridwidth=2,backgroundcolor=grn$a,showbackground=walls,range=c(1.03*z[1]-0.03*z[n],1.03*z[n]-0.03*z[1]),tickmode="auto",nticks=5,zeroline=FALSE,mirror=TRUE)
-        yview <- list(title=yaxis,color=font$color,linecolor=grn$c,linewidth=3,gridcolor=grn$c,gridwidth=2,backgroundcolor=grn$a,showbackground=walls,range=c(1.03*t[1]-0.03*t[m],1.03*t[m]-0.03*t[1]),tickmode="auto",nticks=5,zeroline=FALSE,mirror=TRUE)
+        spy <- list(x=-0.85,y=-2.35,z=0.5)
+        xview <- list(title=xaxis,color=font$color,linecolor=grn$c,linewidth=3,gridcolor=grn$c,gridwidth=2,backgroundcolor=grn$a,showbackground=walls,range=c(1.03*t[1]-0.03*t[m],1.03*t[m]-0.03*t[1]),tickmode="auto",nticks=5,zeroline=FALSE,mirror=TRUE)
+        yview <- list(title=yaxis,color=font$color,linecolor=grn$c,linewidth=3,gridcolor=grn$c,gridwidth=2,backgroundcolor=grn$a,showbackground=walls,range=c(1.03*z[1]-0.03*z[n],1.03*z[n]-0.03*z[1]),tickmode="auto",nticks=5,zeroline=FALSE,mirror=TRUE)
         zview <- list(title=zaxis,color=font$color,linecolor=grn$c,linewidth=3,gridcolor=grn$c,gridwidth=2,backgroundcolor=grn$b,showbackground=floor,range=c(-0.03,1.03),tickmode="auto",nticks=5,mirror=TRUE)
         view <- list(camera=list(eye=spy),xaxis=xview,yaxis=yview,zaxis=zview,aspectratio=list(x=1,y=1,z=1))
         gradient <- list(c(0,grn$d),c(1,grn$b))
@@ -4987,15 +4987,15 @@ MonteCarlo <- R6::R6Class("MonteCarlo",
         shine <- list(ambient=0.7,diffuse=0.5,fresnel=0.2,roughness=0.5,specular=0.1)
         hover3D <- "%{x:.2f}, %{y:.2f}, %{z:.4f}<extra></extra>"
         legendpos <- list(orientation="h",x=0.5,y=0.92,xanchor="center")
-        Pvmesh <- MeshCurtainChunky(rep(k,m),t,Pv,rep(0,m))
+        Pvmesh <- MeshCurtainChunky(t,rep(k,m),Pv,rep(0,m))
         Pvmarker <- list(size=4,color=grn$d)
         imageoptions <- list(format=file$format,width=file$width,height=file$width,filename="OUP_MC_VisitingTimeProbability3D")
         fig <- plot_ly() %>%
-          add_trace(.,type="surface",x=z,y=t,z=matrix(0.0,m,n),name="paths",showscale=FALSE,lighting=shine,lightposition=rise,surfacecolor=heat,colorscale=heatgradient,hoverinfo="skip",legendgroup="paths",showlegend=TRUE) %>%
-          add_trace(.,type="cone",x=x,y=0.98*t[1]+0.02*t[m],z=0,u=1,v=10.0,w=0,colorscale=conegradient,showscale=FALSE,sizemode="raw",sizeref=0.01*(t[m]-t[1]),anchor="tip",lighting=shine,lightposition=rise,hoverinfo="skip",legendgroup="paths",showlegend=FALSE) %>%
-          add_trace(.,type="cone",x=x,y=1.02*t[1]-0.02*t[m],z=0,u=1,v=-10.0,w=0,colorscale=conegradient,showscale=FALSE,sizemode="raw",sizeref=0.01*(t[m]-t[1]),anchor="tip",lighting=shine,lightposition=rise,hoverinfo="skip",legendgroup="paths",showlegend=FALSE) %>%
+          add_trace(.,type="surface",x=t,y=z,z=matrix(0.0,m,n),name="paths",showscale=FALSE,lighting=shine,lightposition=rise,surfacecolor=t(heat),colorscale=heatgradient,hoverinfo="skip",legendgroup="paths",showlegend=TRUE) %>%
+          add_trace(.,type="cone",x=0.98*t[1]+0.02*t[m],y=x,z=0,u=10.0,v=1,w=0,colorscale=conegradient,showscale=FALSE,sizemode="raw",sizeref=0.01*(t[m]-t[1]),anchor="tip",lighting=shine,lightposition=rise,hoverinfo="skip",legendgroup="paths",showlegend=FALSE) %>%
+          add_trace(.,type="cone",x=1.02*t[1]-0.02*t[m],y=x,z=0,u=-10.0,v=1,w=0,colorscale=conegradient,showscale=FALSE,sizemode="raw",sizeref=0.01*(t[m]-t[1]),anchor="tip",lighting=shine,lightposition=rise,hoverinfo="skip",legendgroup="paths",showlegend=FALSE) %>%
           add_trace(.,type="mesh3d",x=Pvmesh$xvertex,y=Pvmesh$yvertex,z=Pvmesh$zvertex,i=Pvmesh$ivertex,j=Pvmesh$jvertex,k=Pvmesh$kvertex,intensity=Pvmesh$zvertex,name="<i>P<sub>v</sub></i>(<i>t</i>)",showscale=FALSE,lighting=shine,lightposition=rise,colorscale=gradient,reversescale=reverse,opacity=0.9,hoverinfo="skip",showlegend=TRUE) %>%
-          add_trace(.,type="scatter3d",x=rep(k,m),y=t,z=Pv,name="<i>P<sub>v</sub></i>(<i>t</i>)",mode="markers",marker=Pvmarker,opacity=0.0,hovertemplate=hover3D,showlegend=FALSE) %>%
+          add_trace(.,type="scatter3d",x=t,y=rep(k,m),z=Pv,name="<i>P<sub>v</sub></i>(<i>t</i>)",mode="markers",marker=Pvmarker,opacity=0.0,hovertemplate=hover3D,showlegend=FALSE) %>%
           config(.,toImageButtonOptions=imageoptions,modeBarButtons=private$modebar_3D,displaylogo=FALSE) %>%
           layout(.,title=lookup,annotations=lookdown,scene=view,legend=legendpos,font=font,paper_bgcolor=background,plot_bgcolor=background,margin=list(t=0,r=0,b=0,l=0))
       }
@@ -5401,12 +5401,12 @@ MonteCarlo <- R6::R6Class("MonteCarlo",
       {
         if(labels == TRUE) { lookdown <- list(text=syms,showarrow=FALSE,yref="container",y=0) }
         else { lookdown <- list(text="",showarrow=FALSE,yref="container",y=0) }
-        if(is.null(xaxis)) { xaxis <- "<i>y</i>" }
-        if(is.null(yaxis)) { yaxis <- "<i>t</i>" }
+        if(is.null(xaxis)) { xaxis <- "<i>t</i>" }
+        if(is.null(yaxis)) { yaxis <- "<i>y</i>" }
         if(is.null(zaxis)) { zaxis <- "<i>p<sub>f</sub></i>(<i>t</i>|<i>k,s,x</i>)" }
-        spy <- list(x=2.35,y=-0.85,z=0.5)
-        xview <- list(title=xaxis,color=font$color,linecolor=blu$c,linewidth=3,gridcolor=blu$c,gridwidth=2,backgroundcolor=blu$a,showbackground=walls,range=c(1.03*z[1]-0.03*z[n],1.03*z[n]-0.03*z[1]),tickmode="auto",nticks=5,zeroline=FALSE,mirror=TRUE)
-        yview <- list(title=yaxis,color=font$color,linecolor=blu$c,linewidth=3,gridcolor=blu$c,gridwidth=2,backgroundcolor=blu$a,showbackground=walls,range=c(1.03*t[1]-0.03*t[m],1.03*t[m]-0.03*t[1]),tickmode="auto",nticks=5,zeroline=FALSE,mirror=TRUE)
+        spy <- list(x=-0.85,y=-2.35,z=0.5)
+        xview <- list(title=xaxis,color=font$color,linecolor=blu$c,linewidth=3,gridcolor=blu$c,gridwidth=2,backgroundcolor=blu$a,showbackground=walls,range=c(1.03*t[1]-0.03*t[m],1.03*t[m]-0.03*t[1]),tickmode="auto",nticks=5,zeroline=FALSE,mirror=TRUE)
+        yview <- list(title=yaxis,color=font$color,linecolor=blu$c,linewidth=3,gridcolor=blu$c,gridwidth=2,backgroundcolor=blu$a,showbackground=walls,range=c(1.03*z[1]-0.03*z[n],1.03*z[n]-0.03*z[1]),tickmode="auto",nticks=5,zeroline=FALSE,mirror=TRUE)
         if(is.nan(ptmax)) { zview <- list(title=zaxis,color=font$color,linecolor=blu$c,linewidth=3,gridcolor=blu$c,gridwidth=2,backgroundcolor=blu$b,showbackground=floor,rangemode="tozero",tickmode="auto",nticks=5,mirror=TRUE) }
         else { zview <- list(title=zaxis,color=font$color,linecolor=blu$c,linewidth=3,gridcolor=blu$c,gridwidth=2,backgroundcolor=blu$b,showbackground=floor,range=c(-0.03*ptmax,1.03*ptmax),tickmode="auto",nticks=5,mirror=TRUE) }
         view <- list(camera=list(eye=spy),xaxis=xview,yaxis=yview,zaxis=zview,aspectratio=list(x=1,y=1,z=1))
@@ -5417,15 +5417,15 @@ MonteCarlo <- R6::R6Class("MonteCarlo",
         shine <- list(ambient=0.7,diffuse=0.5,fresnel=0.2,roughness=0.5,specular=0.1)
         hover3D <- "%{x:.2f}, %{y:.2f}, %{z:.4f}<extra></extra>"
         legendpos <- list(orientation="h",x=0.5,y=0.92,xanchor="center")
-        pfmesh <- MeshCurtainChunky(rep(k,m),t,pf,rep(0,m))
+        pfmesh <- MeshCurtainChunky(t,rep(k,m),pf,rep(0,m))
         pfmarker <- list(size=4,color=blu$d)
         imageoptions <- list(format=file$format,width=file$width,height=file$width,filename="OUP_MC_FirstPassageTimeDensity3D")
         fig <- plot_ly() %>%
-          add_trace(.,type="surface",x=z,y=t,z=matrix(0.0,m,n),name="paths",showscale=FALSE,lighting=shine,lightposition=rise,surfacecolor=heat,colorscale=heatgradient,hoverinfo="skip",legendgroup="paths",showlegend=TRUE) %>%
-          add_trace(.,type="cone",x=x,y=0.98*t[1]+0.02*t[m],z=0,u=1,v=10.0,w=0,colorscale=conegradient,showscale=FALSE,sizemode="raw",sizeref=0.01*(t[m]-t[1]),anchor="tip",lighting=shine,lightposition=rise,hoverinfo="skip",legendgroup="paths",showlegend=FALSE) %>%
-          add_trace(.,type="cone",x=x,y=1.02*t[1]-0.02*t[m],z=0,u=1,v=-10.0,w=0,colorscale=conegradient,showscale=FALSE,sizemode="raw",sizeref=0.01*(t[m]-t[1]),anchor="tip",lighting=shine,lightposition=rise,hoverinfo="skip",legendgroup="paths",showlegend=FALSE) %>%
+          add_trace(.,type="surface",x=t,y=z,z=matrix(0.0,m,n),name="paths",showscale=FALSE,lighting=shine,lightposition=rise,surfacecolor=t(heat),colorscale=heatgradient,hoverinfo="skip",legendgroup="paths",showlegend=TRUE) %>%
+          add_trace(.,type="cone",x=0.98*t[1]+0.02*t[m],y=x,z=0,u=10.0,v=1,w=0,colorscale=conegradient,showscale=FALSE,sizemode="raw",sizeref=0.01*(t[m]-t[1]),anchor="tip",lighting=shine,lightposition=rise,hoverinfo="skip",legendgroup="paths",showlegend=FALSE) %>%
+          add_trace(.,type="cone",x=1.02*t[1]-0.02*t[m],y=x,z=0,u=-10.0,v=1,w=0,colorscale=conegradient,showscale=FALSE,sizemode="raw",sizeref=0.01*(t[m]-t[1]),anchor="tip",lighting=shine,lightposition=rise,hoverinfo="skip",legendgroup="paths",showlegend=FALSE) %>%
           add_trace(.,type="mesh3d",x=pfmesh$xvertex,y=pfmesh$yvertex,z=pfmesh$zvertex,i=pfmesh$ivertex,j=pfmesh$jvertex,k=pfmesh$kvertex,intensity=pfmesh$zvertex,name="<i>p<sub>f</sub></i>(<i>t</i>)",showscale=FALSE,lighting=shine,lightposition=rise,colorscale=gradient,reversescale=reverse,opacity=0.9,hoverinfo="skip",showlegend=TRUE) %>%
-          add_trace(.,type="scatter3d",x=rep(k,m),y=t,z=pf,name="<i>p<sub>f</sub></i>(<i>t</i>)",mode="markers",marker=pfmarker,opacity=0.0,hovertemplate=hover3D,showlegend=FALSE) %>%
+          add_trace(.,type="scatter3d",x=t,y=rep(k,m),z=pf,name="<i>p<sub>f</sub></i>(<i>t</i>)",mode="markers",marker=pfmarker,opacity=0.0,hovertemplate=hover3D,showlegend=FALSE) %>%
           config(.,toImageButtonOptions=imageoptions,modeBarButtons=private$modebar_3D,displaylogo=FALSE) %>%
           layout(.,title=lookup,annotations=lookdown,scene=view,legend=legendpos,font=font,paper_bgcolor=background,plot_bgcolor=background,margin=list(t=0,r=0,b=0,l=0))
       }
@@ -5476,9 +5476,9 @@ MonteCarlo <- R6::R6Class("MonteCarlo",
       private$passaget <- 2
       Pf <- private$Pf #protect against recursive call
       if(is.null(Pf)) { Pf <- self$FirstPassageTimeProbability(who="MC")[[1]] }
-      fheat <- private$BoundedHeat()
-      heat <- fheat[[1]]
-      z <- fheat[[2]]
+      bheat <- private$BoundedHeat()
+      heat <- bheat[[1]]
+      z <- bheat[[2]]
       m <- length(t)
       n <- length(z)
       s <- t[1]
@@ -5549,12 +5549,12 @@ MonteCarlo <- R6::R6Class("MonteCarlo",
       {
         if(labels == TRUE) { lookdown <- list(text=syms,showarrow=FALSE,yref="container",y=0) }
         else { lookdown <- list(text="",showarrow=FALSE,yref="container",y=0) }
-        if(is.null(xaxis)) { xaxis <- "<i>y</i>" }
-        if(is.null(yaxis)) { yaxis <- "<i>t</i>" }
+        if(is.null(xaxis)) { xaxis <- "<i>t</i>" }
+        if(is.null(yaxis)) { yaxis <- "<i>y</i>" }
         if(is.null(zaxis)) { zaxis <- "<i>P<sub>f</sub></i>(<i>t</i>|<i>k,s,x</i>)" }
-        spy <- list(x=2.35,y=-0.85,z=0.5)
-        xview <- list(title=xaxis,color=font$color,linecolor=grn$c,linewidth=3,gridcolor=grn$c,gridwidth=2,backgroundcolor=grn$a,showbackground=walls,range=c(1.03*z[1]-0.03*z[n],1.03*z[n]-0.03*z[1]),tickmode="auto",nticks=5,zeroline=FALSE,mirror=TRUE)
-        yview <- list(title=yaxis,color=font$color,linecolor=grn$c,linewidth=3,gridcolor=grn$c,gridwidth=2,backgroundcolor=grn$a,showbackground=walls,range=c(1.03*t[1]-0.03*t[m],1.03*t[m]-0.03*t[1]),tickmode="auto",nticks=5,zeroline=FALSE,mirror=TRUE)
+        spy <- list(x=-0.85,y=-2.35,z=0.5)
+        xview <- list(title=xaxis,color=font$color,linecolor=grn$c,linewidth=3,gridcolor=grn$c,gridwidth=2,backgroundcolor=grn$a,showbackground=walls,range=c(1.03*t[1]-0.03*t[m],1.03*t[m]-0.03*t[1]),tickmode="auto",nticks=5,zeroline=FALSE,mirror=TRUE)
+        yview <- list(title=yaxis,color=font$color,linecolor=grn$c,linewidth=3,gridcolor=grn$c,gridwidth=2,backgroundcolor=grn$a,showbackground=walls,range=c(1.03*z[1]-0.03*z[n],1.03*z[n]-0.03*z[1]),tickmode="auto",nticks=5,zeroline=FALSE,mirror=TRUE)
         zview <- list(title=zaxis,color=font$color,linecolor=grn$c,linewidth=3,gridcolor=grn$c,gridwidth=2,backgroundcolor=grn$b,showbackground=floor,range=c(-0.03,1.03),tickmode="auto",nticks=5,mirror=TRUE)
         view <- list(camera=list(eye=spy),xaxis=xview,yaxis=yview,zaxis=zview,aspectratio=list(x=1,y=1,z=1))
         gradient <- list(c(0,grn$e),c(1,grn$b))
@@ -5564,15 +5564,15 @@ MonteCarlo <- R6::R6Class("MonteCarlo",
         shine <- list(ambient=0.7,diffuse=0.5,fresnel=0.2,roughness=0.5,specular=0.1)
         hover3D <- "%{x:.2f}, %{y:.2f}, %{z:.4f}<extra></extra>"
         legendpos <- list(orientation="h",x=0.5,y=0.92,xanchor="center")
-        Pfmesh <- MeshCurtainChunky(rep(k,m),t,Pf,rep(0,m))
+        Pfmesh <- MeshCurtainChunky(t,rep(k,m),Pf,rep(0,m))
         Pfmarker <- list(size=4,color=grn$d)
         imageoptions <- list(format=file$format,width=file$width,height=file$width,filename="OUP_MC_FirstPassageTimeProbability3D")
         fig <- plot_ly() %>%
-          add_trace(.,type="surface",x=z,y=t,z=matrix(0.0,m,n),name="paths",showscale=FALSE,lighting=shine,lightposition=rise,surfacecolor=heat,colorscale=heatgradient,hoverinfo="skip",legendgroup="paths",showlegend=TRUE) %>%
-          add_trace(.,type="cone",x=x,y=0.98*t[1]+0.02*t[m],z=0,u=1,v=10.0,w=0,colorscale=conegradient,showscale=FALSE,sizemode="raw",sizeref=0.01*(t[m]-t[1]),anchor="tip",lighting=shine,lightposition=rise,hoverinfo="skip",legendgroup="paths",showlegend=FALSE) %>%
-          add_trace(.,type="cone",x=x,y=1.02*t[1]-0.02*t[m],z=0,u=1,v=-10.0,w=0,colorscale=conegradient,showscale=FALSE,sizemode="raw",sizeref=0.01*(t[m]-t[1]),anchor="tip",lighting=shine,lightposition=rise,hoverinfo="skip",legendgroup="paths",showlegend=FALSE) %>%
+          add_trace(.,type="surface",x=t,y=z,z=matrix(0.0,m,n),name="paths",showscale=FALSE,lighting=shine,lightposition=rise,surfacecolor=t(heat),colorscale=heatgradient,hoverinfo="skip",legendgroup="paths",showlegend=TRUE) %>%
+          add_trace(.,type="cone",x=0.98*t[1]+0.02*t[m],y=x,z=0,u=10.0,v=1,w=0,colorscale=conegradient,showscale=FALSE,sizemode="raw",sizeref=0.01*(t[m]-t[1]),anchor="tip",lighting=shine,lightposition=rise,hoverinfo="skip",legendgroup="paths",showlegend=FALSE) %>%
+          add_trace(.,type="cone",x=1.02*t[1]-0.02*t[m],y=x,z=0,u=-10.0,v=1,w=0,colorscale=conegradient,showscale=FALSE,sizemode="raw",sizeref=0.01*(t[m]-t[1]),anchor="tip",lighting=shine,lightposition=rise,hoverinfo="skip",legendgroup="paths",showlegend=FALSE) %>%
           add_trace(.,type="mesh3d",x=Pfmesh$xvertex,y=Pfmesh$yvertex,z=Pfmesh$zvertex,i=Pfmesh$ivertex,j=Pfmesh$jvertex,k=Pfmesh$kvertex,intensity=Pfmesh$zvertex,name="<i>P<sub>f</sub></i>(<i>t</i>)",showscale=FALSE,lighting=shine,lightposition=rise,colorscale=gradient,reversescale=reverse,opacity=0.9,hoverinfo="skip",showlegend=TRUE) %>%
-          add_trace(.,type="scatter3d",x=rep(k,m),y=t,z=Pf,name="<i>P<sub>f</sub></i>(<i>t</i>)",mode="markers",marker=Pfmarker,opacity=0.0,hovertemplate=hover3D,showlegend=FALSE) %>%
+          add_trace(.,type="scatter3d",x=t,y=rep(k,m),z=Pf,name="<i>P<sub>f</sub></i>(<i>t</i>)",mode="markers",marker=Pfmarker,opacity=0.0,hovertemplate=hover3D,showlegend=FALSE) %>%
           config(.,toImageButtonOptions=imageoptions,modeBarButtons=private$modebar_3D,displaylogo=FALSE) %>%
           layout(.,title=lookup,annotations=lookdown,scene=view,legend=legendpos,font=font,paper_bgcolor=background,plot_bgcolor=background,margin=list(t=0,r=0,b=0,l=0))
       }
@@ -6033,44 +6033,21 @@ MonteCarlo <- R6::R6Class("MonteCarlo",
       if(ydif > 0.001)
       {
         yscale <- 1
-        yrnd <- 0
         if(ydif < 1)
         {
-          while(ydif < yscale)
-          {
-            yscale <- yscale/10
-            yrnd <- yrnd+1
-          }
+          while(ydif < yscale) { yscale <- yscale/10 }
           ydif <- round(ydif/yscale,0)*yscale
         }
         else
         {
-          while(ydif > yscale)
-          {
-            yscale <- 10*yscale
-            yrnd <- yrnd+1
-          }
+          while(ydif > yscale) { yscale <- 10*yscale }
           ydif <- round(ydif/yscale,1)*yscale
         }
       }
       else { ydif <- 0.001 }
       yby <- ydif/100
-      ydif <- 0.5*(x+mu)
-      if(abs(ydif) > 0)
-      {
-        yscale <- 1
-        if(abs(ydif) < 1)
-        {
-          while(abs(ydif) < yscale) { yscale <- yscale/10 }
-          ydif <- round(ydif/yscale,yrnd-1)*yscale
-        }
-        else
-        {
-          while(abs(ydif) > yscale) { yscale <- 10*yscale }
-          ydif <- round(ydif/yscale,yrnd)*yscale
-        }
-      }
-      yfrom <- ydif-50*yby
+      if(x < mu) { yfrom <- x-(50-round((mu-x)/ydif*50,0))*yby }
+      else { yfrom <- x-(50+round((x-mu)/ydif*50,0))*yby }
       yto <- yfrom+100*yby
       yseq <- seq(from=yfrom,to=yto,by=yby)
 
@@ -6091,44 +6068,21 @@ MonteCarlo <- R6::R6Class("MonteCarlo",
       if(xdif > 0)
       {
         xscale <- 1
-        xrnd <- 0
         if(xdif < 1)
         {
-          while(xdif < xscale)
-          {
-            xscale <- xscale/10
-            xrnd <- xrnd+1
-          }
+          while(xdif < xscale) { xscale <- xscale/10 }
           xdif <- round(xdif/xscale,0)*xscale
         }
         else
         {
-          while(xdif > xscale)
-          {
-            xscale <- 10*xscale
-            xrnd <- xrnd+1
-          }
+          while(xdif > xscale) { xscale <- 10*xscale }
           xdif <- round(xdif/xscale,1)*xscale
         }
       }
       else { xdif <- 0.001 }
       xby <- xdif/100
-      xdif <- 0.5*(y+mu)
-      if(abs(xdif) > 0)
-      {
-        xscale <- 1
-        if(abs(xdif) < 1)
-        {
-          while(abs(xdif) < xscale) { xscale <- xscale/10 }
-          xdif <- round(xdif/xscale,xrnd-1)*xscale
-        }
-        else
-        {
-          while(abs(xdif) > xscale) { xscale <- 10*xscale }
-          xdif <- round(xdif/xscale,xrnd)*xscale
-        }
-      }
-      xfrom <- xdif-50*xby
+      if(y < mu) { xfrom <- y-(50-round((mu-y)/xdif*50,0))*xby }
+      else { xfrom <- y-(50+round((y-mu)/xdif*50,0))*xby }
       xto <- xfrom+100*xby
       xseq <- seq(from=xfrom,to=xto,by=xby)
 

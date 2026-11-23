@@ -562,11 +562,11 @@ Set path arguments
 
 - `paths`:
 
-  number of paths 1\<paths\<1,000,000
+  number of paths 1\<=paths\<=maxpaths
 
 - `skip`:
 
-  subdivide time intervals but report at times t 1\<=skip\<=50
+  subdivide time intervals but report at times t 1\<=skip\<=maxskip
 
 - `seed`:
 

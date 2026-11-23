@@ -14,7 +14,7 @@ RcppOUPMLNelderMead(tau,z,theta,steps)
 
 RcppOUPMLGoodnessOfFit(tau,z,theta)
 
-RcppOUPMLLikelihoodRatioTest(lnL,alpha,m,lnLr)
+RcppOUPMLLikelihoodRatioTest(alpha,lnL,lnLr,m)
 ```
 
 ## Arguments
@@ -65,31 +65,31 @@ RcppOUPMLLikelihoodRatioTest(lnL,alpha,m,lnLr)
 
 - theta:
 
-  vector with rho,mu,sigma,lnL,k,alpha,m1
+  vector with rho,mu,sigma,vsigma,alpha,lnL,k,m1
 
 - steps:
 
   vector of 0's or 1's, 0 for fixed, 1 for variable
 
-- lnL:
-
-  log likelihood of estimates lnL\<0
-
 - alpha:
 
   identifies the distribution of lnL 0.5\<alpha\<1
 
-- m:
+- lnL:
 
-  number of times t in the data set
+  log likelihood of estimates lnL\<0
 
 - lnLr:
 
   the log likelihood for restricted parameters lnLr\<=lnL
 
+- m:
+
+  number of times t in the data set
+
 ## Value
 
-logL(4) \<- RcppOUPMLLogLikelihood()
+logL(5) \<- RcppOUPMLLogLikelihood()
 
 start(2,4) \<- RcppOUPMLNMStart()
 
@@ -109,16 +109,17 @@ For example:
 
 The return value:
 
-    logL(4)
+    logL(5)
 
-is a vector containing the LogLikelihood, NA, alpha and m-1, subset in R
-as:
+is a vector containing vsigma, alpha, LogLikelihood, NA and m-1, subset
+in R as:
 
     logL <- RcppOUPMLLogLikelihood(tau,z,rho,mu,sigma)
-    lnL <- logL[1]
-    k <- logL[2]
-    alpha <- logL[3]
-    m1 <- logL[4]
+    vsigma <- logL[1]
+    alpha <- logL[2]
+    lnL <- logL[3]
+    k <- logL[4]
+    m1 <- logL[5]
 
 The return value:
 
@@ -140,10 +141,10 @@ The return value:
 
 is a vector containing the estimated parameters, subset in R as:
 
-    theta <- RcppOUPMLNelderMead(tau,z,thetas,steps)
-    rho <- theta[1]
-    mu <- theta[2]
-    sigma <- theta[3]
+    nm <- RcppOUPMLNelderMead(tau,z,theta,steps)
+    rho <- nm[1]
+    mu <- nm[2]
+    sigma <- nma[3]
 
 The return value:
 
@@ -155,14 +156,11 @@ Brownian Motion estimates are in row 2. The last column contains the R2
 and P values. In R, the results are combined into five lists:
 
     gof <- RcppOUPMLGoodnessOfFit(tau,z,theta)
-    theta_e <- list(rho=gof[1,1],mu=gof[1,2],sigma=gof[1,3],varsigma=gof[1,4],lnL=gof[1,5],k=gof[1,6],alpha=gof[1,7],m1=gof[1,8])
-    theta_i <- list(rhor=gof[2,1],mu=gof[2,2],sigma=gof[2,3],varsigma=gof[2,4],lnLr=gof[2,5],kr=gof[2,6],alphar=gof[2,7],m1=gof[2,8])
-    theta_s <- list(rhor=gof[3,1],mur=gof[3,2],sigma=gof[3,3],varsigma=gof[3,4],lnLr=gof[3,5],kr=gof[3,6],alphar=gof[3,7],m1=gof[3,8])
+    theta_e <- list(rho=gof[1,1],mu=gof[1,2],sigma=gof[1,3],vsigma=gof[1,4],alpha=gof[1,5],lnL=gof[1,6],k=gof[1,7],m1=gof[1,8])
+    theta_i <- list(rhor=gof[2,1],mu=gof[2,2],sigma=gof[2,3],vsigma=gof[2,4],alphar=gof[2,5],lnLr=gof[2,6],kr=gof[2,7],m1=gof[2,8])
+    theta_s <- list(rhor=gof[3,1],mur=gof[3,2],sigma=gof[3,3],vsigma=gof[3,4],alphar=gof[3,5],lnLr=gof[3,6],kr=gof[3,7],m1=gof[3,8])
     Inv <- list(R2=gof[2,9],PVal=gof[2,10])
     SBM <- list(R2=gof[3,9],Pval=gof[3,10])
-
-The fourth column contains varsigma. If it exists, varsigma is the
-long-term variance, sigma/sqrt(2rho).
 
 The return value:
 
