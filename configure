@@ -9,8 +9,7 @@ echo "  Editing DESCRIPTION."
 sed -i.bak 's/RcppParallel, dqrng, sitmo, //' DESCRIPTION
 
 # --- Detect shinyapps.io or posit.connect ---
-if [ -n "$SHINY_PORT" ] || [ "$R_CONFIG_ACTIVE" = "shinyapps" ] \
-   || [ -n "$CONNECT_APP_NAME" ] || [ -n "$CONNECT_CONTENT_ID" ]; then
+if [ -n "$SHINY_PORT" ] || [ "$R_CONFIG_ACTIVE" = "shinyapps" ] || [ -n "$CONNECT_APP_NAME" ] || [ -n "$CONNECT_CONTENT_ID" ]; then
 
     echo "  RcppParallel not compiled — building with Rcpp only."
     PKG_CPPFLAGS="-DNO_PARALLEL -DNO_DQRNG -DNO_SITMO"
@@ -42,7 +41,7 @@ else
   fi
 
 # --- No dqrng or sitmo ---
-  PKG_CPPFLAGS="$PKG_CPPFLAGS -DNO_DQRNG DNO_SITMO"
+  PKG_CPPFLAGS="$PKG_CPPFLAGS -DNO_DQRNG -DNO_SITMO"
 fi
 
 # --- Makevars files ---
