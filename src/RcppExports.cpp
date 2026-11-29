@@ -713,33 +713,35 @@ BEGIN_RCPP
 END_RCPP
 }
 // RcppOUPMCForwardCountT
-NumericMatrix RcppOUPMCForwardCountT(NumericMatrix forward, double k, double dt, double rho, double mu, double sigma, double Ppct);
-RcppExport SEXP _GregsOUPR6_RcppOUPMCForwardCountT(SEXP forwardSEXP, SEXP kSEXP, SEXP dtSEXP, SEXP rhoSEXP, SEXP muSEXP, SEXP sigmaSEXP, SEXP PpctSEXP) {
+NumericMatrix RcppOUPMCForwardCountT(NumericMatrix forward, double k, double s, double dt, double rho, double mu, double sigma, double Ppct);
+RcppExport SEXP _GregsOUPR6_RcppOUPMCForwardCountT(SEXP forwardSEXP, SEXP kSEXP, SEXP sSEXP, SEXP dtSEXP, SEXP rhoSEXP, SEXP muSEXP, SEXP sigmaSEXP, SEXP PpctSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< NumericMatrix >::type forward(forwardSEXP);
     Rcpp::traits::input_parameter< double >::type k(kSEXP);
+    Rcpp::traits::input_parameter< double >::type s(sSEXP);
     Rcpp::traits::input_parameter< double >::type dt(dtSEXP);
     Rcpp::traits::input_parameter< double >::type rho(rhoSEXP);
     Rcpp::traits::input_parameter< double >::type mu(muSEXP);
     Rcpp::traits::input_parameter< double >::type sigma(sigmaSEXP);
     Rcpp::traits::input_parameter< double >::type Ppct(PpctSEXP);
-    rcpp_result_gen = Rcpp::wrap(RcppOUPMCForwardCountT(forward, k, dt, rho, mu, sigma, Ppct));
+    rcpp_result_gen = Rcpp::wrap(RcppOUPMCForwardCountT(forward, k, s, dt, rho, mu, sigma, Ppct));
     return rcpp_result_gen;
 END_RCPP
 }
 // RcppOUPMCBoundedCountT
-NumericMatrix RcppOUPMCBoundedCountT(NumericVector fpt, std::size_t m, double dt, double Ppct);
-RcppExport SEXP _GregsOUPR6_RcppOUPMCBoundedCountT(SEXP fptSEXP, SEXP mSEXP, SEXP dtSEXP, SEXP PpctSEXP) {
+NumericMatrix RcppOUPMCBoundedCountT(NumericVector fpt, std::size_t m, double s, double dt, double Ppct);
+RcppExport SEXP _GregsOUPR6_RcppOUPMCBoundedCountT(SEXP fptSEXP, SEXP mSEXP, SEXP sSEXP, SEXP dtSEXP, SEXP PpctSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< NumericVector >::type fpt(fptSEXP);
     Rcpp::traits::input_parameter< std::size_t >::type m(mSEXP);
+    Rcpp::traits::input_parameter< double >::type s(sSEXP);
     Rcpp::traits::input_parameter< double >::type dt(dtSEXP);
     Rcpp::traits::input_parameter< double >::type Ppct(PpctSEXP);
-    rcpp_result_gen = Rcpp::wrap(RcppOUPMCBoundedCountT(fpt, m, dt, Ppct));
+    rcpp_result_gen = Rcpp::wrap(RcppOUPMCBoundedCountT(fpt, m, s, dt, Ppct));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -830,8 +832,8 @@ static const R_CallMethodDef CallEntries[] = {
     {"_GregsOUPR6_RcppOUPMCBoundedPaths", (DL_FUNC) &_GregsOUPR6_RcppOUPMCBoundedPaths, 11},
     {"_GregsOUPR6_RcppOUPMCForwardCountY", (DL_FUNC) &_GregsOUPR6_RcppOUPMCForwardCountY, 3},
     {"_GregsOUPR6_RcppOUPMCBackwardCountX", (DL_FUNC) &_GregsOUPR6_RcppOUPMCBackwardCountX, 6},
-    {"_GregsOUPR6_RcppOUPMCForwardCountT", (DL_FUNC) &_GregsOUPR6_RcppOUPMCForwardCountT, 7},
-    {"_GregsOUPR6_RcppOUPMCBoundedCountT", (DL_FUNC) &_GregsOUPR6_RcppOUPMCBoundedCountT, 4},
+    {"_GregsOUPR6_RcppOUPMCForwardCountT", (DL_FUNC) &_GregsOUPR6_RcppOUPMCForwardCountT, 8},
+    {"_GregsOUPR6_RcppOUPMCBoundedCountT", (DL_FUNC) &_GregsOUPR6_RcppOUPMCBoundedCountT, 5},
     {"_GregsOUPR6_RcppOUPMCHeatCountZ", (DL_FUNC) &_GregsOUPR6_RcppOUPMCHeatCountZ, 2},
     {"_GregsOUPR6_RcppParallelInstalled", (DL_FUNC) &_GregsOUPR6_RcppParallelInstalled, 0},
     {"_GregsOUPR6_RcppdqrngInstalled", (DL_FUNC) &_GregsOUPR6_RcppdqrngInstalled, 0},

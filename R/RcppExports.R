@@ -1204,7 +1204,7 @@ RcppOUPMLLikelihoodRatioTest <- function(alpha, lnL, lnLr, m) {
 #'  entries for either visiting time or first passage time densities and
 #'  probabilities.  The columns are subset in R as:
 #'
-#'     pctdp <- RcppOUPMCForwardCountT(forward,k,dt,rho,mu,sigma,Ppct)
+#'     pctdp <- RcppOUPMCForwardCountT(forward,k,s,dt,rho,mu,sigma,Ppct)
 #'     mode <- pctdp[1,1:3,drop=FALSE]
 #'     median <- pctdp[2,1:3,drop=FALSE]
 #'     mean <- pctdp[3,1:3,drop=FALSE]
@@ -1524,9 +1524,10 @@ RcppOUPMCBackwardCountX <- function(backward, x, phi, rho, r, ds) {
 }
 
 #' @rdname MonteCarlo_Rcpp
-#' @usage  RcppOUPMCForwardCountT(forward,k,dt,rho,mu,sigma,Ppct)
+#' @usage  RcppOUPMCForwardCountT(forward,k,s,dt,rho,mu,sigma,Ppct)
 #' @param  forward matrix of forward paths
 #' @param  k       threshold -inf<k<inf
+#' @param  s       initial time for initial value problems
 #' @param  dt      time interval for initial value problems
 #' @param  rho     rate parameter 0<=rho<inf
 #' @param  mu      location parameter -inf<mu<inf
@@ -1534,20 +1535,21 @@ RcppOUPMCBackwardCountX <- function(backward, x, phi, rho, r, ds) {
 #' @param  Ppct    probability for a percentile 0.01<pct<0.99
 #' @return pctdp(m,5) <- RcppOUPMCForwardCountT()
 #' @export
-RcppOUPMCForwardCountT <- function(forward, k, dt, rho, mu, sigma, Ppct) {
-    .Call(`_GregsOUPR6_RcppOUPMCForwardCountT`, forward, k, dt, rho, mu, sigma, Ppct)
+RcppOUPMCForwardCountT <- function(forward, k, s, dt, rho, mu, sigma, Ppct) {
+    .Call(`_GregsOUPR6_RcppOUPMCForwardCountT`, forward, k, s, dt, rho, mu, sigma, Ppct)
 }
 
 #' @rdname MonteCarlo_Rcpp
-#' @usage  RcppOUPMCBoundedCountT(fpt,m,dt,Ppct)
+#' @usage  RcppOUPMCBoundedCountT(fpt,m,s,dt,Ppct)
 #' @param  fpt     vector of first passage times
 #' @param  m       number of rows for states over time
+#' @param  s       initial time for initial value problems
 #' @param  dt      time interval for initial value problems
 #' @param  Ppct    probability for a percentile 0.01<pct<0.99
 #' @return pctdp(m,5) <- RcppOUPMCBoundedCountT()
 #' @export
-RcppOUPMCBoundedCountT <- function(fpt, m, dt, Ppct) {
-    .Call(`_GregsOUPR6_RcppOUPMCBoundedCountT`, fpt, m, dt, Ppct)
+RcppOUPMCBoundedCountT <- function(fpt, m, s, dt, Ppct) {
+    .Call(`_GregsOUPR6_RcppOUPMCBoundedCountT`, fpt, m, s, dt, Ppct)
 }
 
 #' @rdname MonteCarlo_Rcpp
