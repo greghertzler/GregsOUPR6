@@ -1471,18 +1471,18 @@ MonteCarlo <- R6::R6Class("MonteCarlo",
       if(private$passaget == 1)
       {
         vtpct <- self$VisitingTimePercentiles(t=tmax,who="MC")[[1]]
-        if(!is.na(vtpct[3,1])) { ts <- vtpct[3,1]/Ppct }
-        else if(!is.na(vtpct[2,1])) { ts <- vtpct[2,1]/0.5 }
-        else if(!is.na(vtpct[1,1])) { ts <- vtpct[1,1]/(1-Ppct) }
+        if(!is.na(vtpct[3,1])) { ts <- (vtpct[3,1]-s)/Ppct }
+        else if(!is.na(vtpct[2,1])) { ts <- (vtpct[2,1]-s)/0.5 }
+        else if(!is.na(vtpct[1,1])) { ts <- (vtpct[1,1]-s)/(1-Ppct) }
         else if(rho > 0.0000000001) { ts <- 5/rho }
         else { ts <- 10 }
       }
       else
       {
         fptpct <- self$FirstPassageTimePercentiles(t=tmax,who="MC")[[1]]
-        if(!is.na(fptpct[3,1])) { ts <- fptpct[3,1]/Ppct }
-        else if(!is.na(fptpct[2,1])) { ts <- fptpct[2,1]/0.5 }
-        else if(!is.na(fptpct[1,1])) { ts <- fptpct[1,1]/(1-Ppct) }
+        if(!is.na(fptpct[3,1])) { ts <- (fptpct[3,1]-s)/Ppct }
+        else if(!is.na(fptpct[2,1])) { ts <- (fptpct[2,1]-s)/0.5 }
+        else if(!is.na(fptpct[1,1])) { ts <- (fptpct[1,1]-s)/(1-Ppct) }
         else if(rho > 0.0000000001) { ts <- 5/rho }
         else { ts <- 10 }
       }
@@ -2404,6 +2404,7 @@ MonteCarlo <- R6::R6Class("MonteCarlo",
       modemedianmean <- private$vtmmm
       if(is.null(modemedianmean))
       {
+        s <- t[1]
         m <- length(t)
         if(m > 1) { dt <- (t[m]-t[1])/(m-1) }
         else { dt <- 0.05 }
@@ -2419,7 +2420,7 @@ MonteCarlo <- R6::R6Class("MonteCarlo",
           forward <- RcppOUPMCForwardPaths(stdnorm,x,m,skip,dt,paths,rho,mu,sigma,5)
           private$tforward <- forward
         }
-        pctdp <- RcppOUPMCForwardCountT(forward,k,dt,rho,mu,sigma,Ppct)
+        pctdp <- RcppOUPMCForwardCountT(forward,k,s,dt,rho,mu,sigma,Ppct)
         modemedianmean <- pctdp[1:3,1:3,drop=FALSE]
         percentile <- rbind(pctdp[4,1:3,drop=FALSE],pctdp[2,1:3,drop=FALSE],pctdp[5,1:3,drop=FALSE])
         densities <- pctdp[,4,drop=FALSE]
@@ -2478,6 +2479,7 @@ MonteCarlo <- R6::R6Class("MonteCarlo",
       percentile <- private$vtpct
       if(is.null(percentile))
       {
+        s <- t[1]
         m <- length(t)
         if(m > 1) { dt <- (t[m]-t[1])/(m-1) }
         else { dt <- 0.05 }
@@ -2493,7 +2495,7 @@ MonteCarlo <- R6::R6Class("MonteCarlo",
           forward <- RcppOUPMCForwardPaths(stdnorm,x,m,skip,dt,paths,rho,mu,sigma,5)
           private$tforward <- forward
         }
-        pctdp <- RcppOUPMCForwardCountT(forward,k,dt,rho,mu,sigma,Ppct)
+        pctdp <- RcppOUPMCForwardCountT(forward,k,s,dt,rho,mu,sigma,Ppct)
         modemedianmean <- pctdp[1:3,1:3,drop=FALSE]
         percentile <- rbind(pctdp[4,1:3,drop=FALSE],pctdp[2,1:3,drop=FALSE],pctdp[5,1:3,drop=FALSE])
         densities <- pctdp[,4,drop=FALSE]
@@ -2551,6 +2553,7 @@ MonteCarlo <- R6::R6Class("MonteCarlo",
       densities <- private$pv
       if(is.null(densities))
       {
+        s <- t[1]
         m <- length(t)
         if(m > 1) { dt <- (t[m]-t[1])/(m-1) }
         else { dt <- 0.05 }
@@ -2566,7 +2569,7 @@ MonteCarlo <- R6::R6Class("MonteCarlo",
           forward <- RcppOUPMCForwardPaths(stdnorm,x,m,skip,dt,paths,rho,mu,sigma,5)
           private$tforward <- forward
         }
-        pctdp <- RcppOUPMCForwardCountT(forward,k,dt,rho,mu,sigma,Ppct)
+        pctdp <- RcppOUPMCForwardCountT(forward,k,s,dt,rho,mu,sigma,Ppct)
         modemedianmean <- pctdp[1:3,1:3,drop=FALSE]
         percentile <- rbind(pctdp[4,1:3,drop=FALSE],pctdp[2,1:3,drop=FALSE],pctdp[5,1:3,drop=FALSE])
         densities <- pctdp[,4,drop=FALSE]
@@ -2624,6 +2627,7 @@ MonteCarlo <- R6::R6Class("MonteCarlo",
       probabilities <- private$Pv
       if(is.null(probabilities))
       {
+        s <- t[1]
         m <- length(t)
         if(m > 1) { dt <- (t[m]-t[1])/(m-1) }
         else { dt <- 0.05 }
@@ -2639,7 +2643,7 @@ MonteCarlo <- R6::R6Class("MonteCarlo",
           forward <- RcppOUPMCForwardPaths(stdnorm,x,m,skip,dt,paths,rho,mu,sigma,5)
           private$tforward <- forward
         }
-        pctdp <- RcppOUPMCForwardCountT(forward,k,dt,rho,mu,sigma,Ppct)
+        pctdp <- RcppOUPMCForwardCountT(forward,k,s,dt,rho,mu,sigma,Ppct)
         modemedianmean <- pctdp[1:3,1:3,drop=FALSE]
         percentile <- rbind(pctdp[4,1:3,drop=FALSE],pctdp[2,1:3,drop=FALSE],pctdp[5,1:3,drop=FALSE])
         densities <- pctdp[,4,drop=FALSE]
@@ -2697,6 +2701,7 @@ MonteCarlo <- R6::R6Class("MonteCarlo",
       modemedianmean <- private$fptmmm
       if(is.null(modemedianmean))
       {
+        s <- t[1]
         m <- length(t)
         if(m > 1) { dt <- (t[m]-t[1])/(m-1) }
         else { dt <- 0.05 }
@@ -2715,7 +2720,7 @@ MonteCarlo <- R6::R6Class("MonteCarlo",
           private$tbounded <- bounded
           private$tfpt <- fpt
         }
-        pctdp <- RcppOUPMCBoundedCountT(fpt,m,dt,Ppct)
+        pctdp <- RcppOUPMCBoundedCountT(fpt,m,s,dt,Ppct)
         modemedianmean <- pctdp[1:3,1:3,drop=FALSE]
         percentile <- rbind(pctdp[4,1:3,drop=FALSE],pctdp[2,1:3,drop=FALSE],pctdp[5,1:3,drop=FALSE])
         densities <- pctdp[,4,drop=FALSE]
@@ -2774,6 +2779,7 @@ MonteCarlo <- R6::R6Class("MonteCarlo",
       percentile <- private$fptpct
       if(is.null(percentile))
       {
+        s <- t[1]
         m <- length(t)
         if(m > 1) { dt <- (t[m]-t[1])/(m-1) }
         else { dt <- 0.05 }
@@ -2792,7 +2798,7 @@ MonteCarlo <- R6::R6Class("MonteCarlo",
           private$tbounded <- bounded
           private$tfpt <- fpt
         }
-        pctdp <- RcppOUPMCBoundedCountT(fpt,m,dt,Ppct)
+        pctdp <- RcppOUPMCBoundedCountT(fpt,m,s,dt,Ppct)
         modemedianmean <- pctdp[1:3,1:3,drop=FALSE]
         percentile <- rbind(pctdp[4,1:3,drop=FALSE],pctdp[2,1:3,drop=FALSE],pctdp[5,1:3,drop=FALSE])
         densities <- pctdp[,4,drop=FALSE]
@@ -2850,6 +2856,7 @@ MonteCarlo <- R6::R6Class("MonteCarlo",
       densities <- private$pf
       if(is.null(densities))
       {
+        s <- t[1]
         m <- length(t)
         if(m > 1) { dt <- (t[m]-t[1])/(m-1) }
         else { dt <- 0.05 }
@@ -2868,7 +2875,7 @@ MonteCarlo <- R6::R6Class("MonteCarlo",
           private$tbounded <- bounded
           private$tfpt <- fpt
         }
-        pctdp <- RcppOUPMCBoundedCountT(fpt,m,dt,Ppct)
+        pctdp <- RcppOUPMCBoundedCountT(fpt,m,s,dt,Ppct)
         modemedianmean <- pctdp[1:3,1:3,drop=FALSE]
         percentile <- rbind(pctdp[4,1:3,drop=FALSE],pctdp[2,1:3,drop=FALSE],pctdp[5,1:3,drop=FALSE])
         densities <- pctdp[,4,drop=FALSE]
@@ -2926,6 +2933,7 @@ MonteCarlo <- R6::R6Class("MonteCarlo",
       probabilities <- private$Pf
       if(is.null(probabilities))
       {
+        s <- t[1]
         m <- length(t)
         if(m > 1) { dt <- (t[m]-t[1])/(m-1) }
         else { dt <- 0.05 }
@@ -2944,7 +2952,7 @@ MonteCarlo <- R6::R6Class("MonteCarlo",
           private$tbounded <- bounded
           private$tfpt <- fpt
         }
-        pctdp <- RcppOUPMCBoundedCountT(fpt,m,dt,Ppct)
+        pctdp <- RcppOUPMCBoundedCountT(fpt,m,s,dt,Ppct)
         modemedianmean <- pctdp[1:3,1:3,drop=FALSE]
         percentile <- rbind(pctdp[4,1:3,drop=FALSE],pctdp[2,1:3,drop=FALSE],pctdp[5,1:3,drop=FALSE])
         densities <- pctdp[,4,drop=FALSE]

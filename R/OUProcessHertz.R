@@ -149,7 +149,7 @@ OUProcess <- R6::R6Class("OUProcess",
       if(is.character(who))
       {
         if(who == "A") { private$MC$set_y_stoch_args(t,y,x,psi,who) }
-        else if(who == "MC") { private$A$set_y_stoch_args(t,y,NULL,x,psi,NULL,who) }
+        else if(who == "MC") { private$A$set_y_stoch_args(t,y,t[1],x,psi,NULL,who) }
       }
     },
     #' @description
@@ -171,12 +171,12 @@ OUProcess <- R6::R6Class("OUProcess",
         }
         else if(who == "FD")
         {
-          private$A$set_x_stoch_args(s,x,NULL,y,r,phi,NULL,NULL,who)
+          private$A$set_x_stoch_args(s,x,s[1],y,r,phi,NULL,NULL,who)
           private$MC$set_x_stoch_args(s,x,y,r,phi,who)
         }
         else if(who == "MC")
         {
-          private$A$set_x_stoch_args(s,x,NULL,y,r,phi,NULL,NULL,who)
+          private$A$set_x_stoch_args(s,x,s[1],y,r,phi,NULL,NULL,who)
           private$FD$set_x_stoch_args(s,x,NULL,r,phi,NULL,NULL,who)
         }
       }
@@ -194,7 +194,7 @@ OUProcess <- R6::R6Class("OUProcess",
       if(is.character(who))
       {
         if(who == "A") { private$MC$set_t_stoch_args(t,k,x,omega,Ppct,who) }
-        else if(who == "MC") { private$A$set_t_stoch_args(t,k,NULL,x,NULL,omega,Ppct,who) }
+        else if(who == "MC") { private$A$set_t_stoch_args(t,k,t[1],x,NULL,omega,Ppct,who) }
       }
     },
     #' @description

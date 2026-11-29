@@ -100,7 +100,7 @@ using namespace RcppParallel;
 //'  entries for either visiting time or first passage time densities and
 //'  probabilities.  The columns are subset in R as:
 //'
-//'     pctdp <- RcppOUPMCForwardCountT(forward,k,dt,rho,mu,sigma,Ppct)
+//'     pctdp <- RcppOUPMCForwardCountT(forward,k,s,dt,rho,mu,sigma,Ppct)
 //'     mode <- pctdp[1,1:3,drop=FALSE]
 //'     median <- pctdp[2,1:3,drop=FALSE]
 //'     mean <- pctdp[3,1:3,drop=FALSE]
@@ -1576,9 +1576,10 @@ struct ROMCPpctpvPv : public Worker
 #endif
 
 //' @rdname MonteCarlo_Rcpp
-//' @usage  RcppOUPMCForwardCountT(forward,k,dt,rho,mu,sigma,Ppct)
+//' @usage  RcppOUPMCForwardCountT(forward,k,s,dt,rho,mu,sigma,Ppct)
 //' @param  forward matrix of forward paths
 //' @param  k       threshold -inf<k<inf
+//' @param  s       initial time for initial value problems
 //' @param  dt      time interval for initial value problems
 //' @param  rho     rate parameter 0<=rho<inf
 //' @param  mu      location parameter -inf<mu<inf
@@ -1587,7 +1588,7 @@ struct ROMCPpctpvPv : public Worker
 //' @return pctdp(m,5) <- RcppOUPMCForwardCountT()
 //' @export
 // [[Rcpp::export]]
-NumericMatrix RcppOUPMCForwardCountT(NumericMatrix forward, double k, double dt, double rho, double mu, double sigma, double Ppct)
+NumericMatrix RcppOUPMCForwardCountT(NumericMatrix forward, double k, double s, double dt, double rho, double mu, double sigma, double Ppct)
 {
   std::size_t paths = forward.ncol();
   std::size_t m = forward.nrow();
@@ -1650,6 +1651,7 @@ NumericMatrix RcppOUPMCForwardCountT(NumericMatrix forward, double k, double dt,
       }
       pctdp(2,0) += pctdp(i,4);
     }
+    pctdp(0,0) += s;
     pctdp(2,0) = m-1-(pctdp(2,0)-0.5*(pctdp(0,4)+pctdp(m-1,4)))/pinf;
     std::size_t i = static_cast<int>(pctdp(2,0));
     if(i < 0 || i > m-1)
@@ -1667,7 +1669,7 @@ NumericMatrix RcppOUPMCForwardCountT(NumericMatrix forward, double k, double dt,
       pctdp(2,1) = pctdp(i,3)*(i+1-pctdp(2,0))+pctdp(i+1,3)*(pctdp(2,0)-i);
       pctdp(2,2) = pctdp(i,4)*(i+1-pctdp(2,0))+pctdp(i+1,4)*(pctdp(2,0)-i);
     }
-    pctdp(2,0) *= dt;
+    pctdp(2,0) = pctdp(2,0)*dt+s;
     if(Ppct < 0.5)
     {
       pctlow = Ppct;
@@ -1685,6 +1687,7 @@ NumericMatrix RcppOUPMCForwardCountT(NumericMatrix forward, double k, double dt,
       pctdp(3,0) = (i-(pctdp(i,4)-pctlow*pinf)/(pctdp(i,4)-pctdp(i-1,4)))*dt;
       pctdp(3,1) = pctdp(i,3)-(pctdp(i,3)-pctdp(i-1,3))*(i-pctdp(3,0)/dt);
       pctdp(3,2) = pctlow*pinf;
+      pctdp(3,0) += s;
     }
     else
     {
@@ -1698,6 +1701,7 @@ NumericMatrix RcppOUPMCForwardCountT(NumericMatrix forward, double k, double dt,
       pctdp(1,0) = (i-(pctdp(i,4)-0.5*pinf)/(pctdp(i,4)-pctdp(i-1,4)))*dt;
       pctdp(1,1) = pctdp(i,3)-(pctdp(i,3)-pctdp(i-1,3))*(i-pctdp(1,0)/dt);
       pctdp(1,2) = 0.5*pinf;
+      pctdp(1,0) += s;
     }
     else
     {
@@ -1711,6 +1715,7 @@ NumericMatrix RcppOUPMCForwardCountT(NumericMatrix forward, double k, double dt,
       pctdp(4,0) = (i-(pctdp(i,4)-pcthigh*pinf)/(pctdp(i,4)-pctdp(i-1,4)))*dt;
       pctdp(4,1) = pctdp(i,3)-(pctdp(i,3)-pctdp(i-1,3))*(i-pctdp(4,0)/dt);
       pctdp(4,2) = pcthigh*pinf;
+      pctdp(4,0) += s;
     }
     else
     {
@@ -1750,15 +1755,16 @@ struct ROMCPpctdp : public Worker
 #endif
 
 //' @rdname MonteCarlo_Rcpp
-//' @usage  RcppOUPMCBoundedCountT(fpt,m,dt,Ppct)
+//' @usage  RcppOUPMCBoundedCountT(fpt,m,s,dt,Ppct)
 //' @param  fpt     vector of first passage times
 //' @param  m       number of rows for states over time
+//' @param  s       initial time for initial value problems
 //' @param  dt      time interval for initial value problems
 //' @param  Ppct    probability for a percentile 0.01<pct<0.99
 //' @return pctdp(m,5) <- RcppOUPMCBoundedCountT()
 //' @export
 // [[Rcpp::export]]
-NumericMatrix RcppOUPMCBoundedCountT(NumericVector fpt, std::size_t m, double dt, double Ppct)
+NumericMatrix RcppOUPMCBoundedCountT(NumericVector fpt, std::size_t m, double s, double dt, double Ppct)
 {
   std::size_t paths = fpt.size();
   std::size_t m5 = m;
@@ -1805,6 +1811,7 @@ NumericMatrix RcppOUPMCBoundedCountT(NumericVector fpt, std::size_t m, double dt
         pctdp(0,2) = pctdp(i,4);
       }
     }
+    pctdp(0,0) += s;
     std::size_t i = static_cast<int>(pctdp(2,0)/dt);
     if(i < 0 || i > m-1)
       {
@@ -1821,6 +1828,7 @@ NumericMatrix RcppOUPMCBoundedCountT(NumericVector fpt, std::size_t m, double dt
       pctdp(2,1) = pctdp(i,3)*(i+1-pctdp(2,0)/dt)+pctdp(i+1,3)*(pctdp(2,0)/dt-i);
       pctdp(2,2) = pctdp(i,4)*(i+1-pctdp(2,0)/dt)+pctdp(i+1,4)*(pctdp(2,0)/dt-i);
     }
+    pctdp(2,0) += s;
     if(Ppct < 0.5)
     {
       pctlow = Ppct;
@@ -1838,6 +1846,7 @@ NumericMatrix RcppOUPMCBoundedCountT(NumericVector fpt, std::size_t m, double dt
       pctdp(3,0) = (i-(pctdp(i,4)-pctlow)/(pctdp(i,4)-pctdp(i-1,4)))*dt;
       pctdp(3,1) = pctdp(i,3)-(pctdp(i,3)-pctdp(i-1,3))*(i-pctdp(3,0)/dt);
       pctdp(3,2) = pctlow;
+      pctdp(3,0) += s;
     }
     else
     {
@@ -1851,6 +1860,7 @@ NumericMatrix RcppOUPMCBoundedCountT(NumericVector fpt, std::size_t m, double dt
       pctdp(1,0) = (i-(pctdp(i,4)-0.5)/(pctdp(i,4)-pctdp(i-1,4)))*dt;
       pctdp(1,1) = pctdp(i,3)-(pctdp(i,3)-pctdp(i-1,3))*(i-pctdp(1,0)/dt);
       pctdp(1,2) = 0.5;
+      pctdp(1,0) += s;
     }
     else
     {
@@ -1864,6 +1874,7 @@ NumericMatrix RcppOUPMCBoundedCountT(NumericVector fpt, std::size_t m, double dt
       pctdp(4,0) = (i-(pctdp(i,4)-pcthigh)/(pctdp(i,4)-pctdp(i-1,4)))*dt;
       pctdp(4,1) = pctdp(i,3)-(pctdp(i,3)-pctdp(i-1,3))*(i-pctdp(4,0)/dt);
       pctdp(4,2) = pcthigh;
+      pctdp(4,0) += s;
     }
     else
     {

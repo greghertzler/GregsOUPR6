@@ -1,6 +1,6 @@
 #!/bin/sh
-# configure — CRAN-safe conditional compilation for optional RcppParallel, sitmo & dqrng
-# Works on Linux, macOS, and Windows (Rtools/MSYS2)
+# configure — CRAN-safe conditional compilation for optional RcppParallel, dqrng & sitmo
+# Works on Windows (Rtools/MSYS2)
 
 echo "Configuring conditional compilation..."
 
@@ -13,16 +13,16 @@ if [ "$DISABLE_FLAG" = "1" ]; then
 
 # --- Detect RcppParallel ---
 else
-RCPP_PARALLEL_HOME=$(Rscript -e "cat(system.file(package='RcppParallel',lib.loc=.libPaths()))" 2>/dev/null)
-if [ -n "$RCPP_PARALLEL_HOME" ]; then
-    echo "  RcppParallel found at: $RCPP_PARALLEL_HOME"
-    PKG_CPPFLAGS="-DUSE_PARALLEL -I$RCPP_PARALLEL_HOME/include"
-    PKG_LIBS=$(Rscript -e "RcppParallel::RcppParallelLibs()")
-else
-    echo "  RcppParallel not found — building with Rcpp only."
-    PKG_CPPFLAGS="-DNO_PARALLEL"
-    PKG_LIBS=""
-fi
+  RCPP_PARALLEL_HOME=$(Rscript -e "cat(system.file(package='RcppParallel',lib.loc=.libPaths()))" 2>/dev/null)
+  if [ -n "$RCPP_PARALLEL_HOME" ]; then
+      echo "  RcppParallel found at: $RCPP_PARALLEL_HOME"
+      PKG_CPPFLAGS="-DUSE_PARALLEL -I$RCPP_PARALLEL_HOME/include"
+      PKG_LIBS=$(Rscript -e "RcppParallel::RcppParallelLibs()")
+  else
+      echo "  RcppParallel not found — building with Rcpp only."
+      PKG_CPPFLAGS="-DNO_PARALLEL"
+      PKG_LIBS=""
+  fi
 fi
 
 # --- Detect dqrng ---
@@ -54,6 +54,7 @@ mkdir -p src
     echo "PKG_LIBS += $PKG_LIBS"
 } > src/Makevars
 
+# --- Copy ---
 cp src/Makevars src/Makevars.win
 
 echo "Configuration complete."

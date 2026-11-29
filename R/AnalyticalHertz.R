@@ -1663,44 +1663,21 @@ Analytical <- R6::R6Class("Analytical",
     sync_zyxt_stoch = function()
     {
       # get
-      rho <- private$oup_params[[1]]
       mu <- private$oup_params[[2]]
       sigma <- private$oup_params[[3]]
-      x <- private$y_stoch_args[[4]]
-      psi <- private$y_stoch_args[[5]]
-      phi <- private$x_stoch_args[[6]]
-      if(phi <= 0)
+      psiphi <- private$psiphi
+      if(psiphi > 0)
       {
-        decision <- private$kOOneg
-        if(is.null(decision))
-        {
-          k <- mu
-          if(rho > 0) { x <- k+sigma*(2/rho)^0.5 }
-          else { x <= k }
-        }
-        else
-        {
-          x <- self$DecisionThreshold(phi=1,who="A")[[1]]
-          k <- self$DecisionThreshold(phi=-1,who="A")[[1]]
-        }
+        x <- self$DecisionThreshold(phi=-1,who="A")[[1]]
+        k <- self$DecisionThreshold(phi=1,who="A")[[1]]
       }
       else
       {
-        decision <- private$kOOpos
-        if(is.null(decision))
-        {
-          k <- mu
-          if(rho > 0) { x <- k-sigma*(2/rho)^0.5 }
-          else { x <- k }
-        }
-        else
-        {
-          x <- self$DecisionThreshold(phi=-1,who="A")[[1]]
-          k <- self$DecisionThreshold(phi=1,who="A")[[1]]
-        }
+        x <- self$DecisionThreshold(phi=1,who="A")[[1]]
+        k <- self$DecisionThreshold(phi=-1,who="A")[[1]]
       }
       # t state
-      if(is.finite(k))
+      if(is.finite(k) && is.finite(x))
       {
         z <- 2*abs(k-x)
         if(z < 1) { z <- 1}
@@ -1726,19 +1703,18 @@ Analytical <- R6::R6Class("Analytical",
         zfrom <- z-50*zby
         zto <- zfrom+100*zby
       }
-      zseq <- seq(from=zfrom,to=zto,by=10*zby)
       xyzseq <- seq(from=zfrom,to=zto,by=zby)
 
-      self$set_t_stoch_args(NULL,k,NULL,x,zseq,NULL,NULL)
+      self$set_t_stoch_args(NULL,k,NULL,x,xyzseq,NULL,NULL)
 
       # z state
       self$set_z_stoch_args(xyzseq)
 
       # y state
-      self$set_y_stoch_args(NULL,xyzseq,NULL,NULL,private$psiphi,NULL)
+      self$set_y_stoch_args(NULL,xyzseq,NULL,mu,psiphi,NULL)
 
       # x state
-      self$set_x_stoch_args(NULL,xyzseq,NULL,NULL,NULL,private$psiphi,NULL,NULL)
+      self$set_x_stoch_args(NULL,xyzseq,NULL,mu,NULL,psiphi,NULL,NULL)
 
       return(NULL)
     },
@@ -4878,14 +4854,14 @@ Analytical <- R6::R6Class("Analytical",
             if(is.finite(tmean)) { fig <- add_trace(fig,type="scatter",x=c(x,z[n]),y=c(tmean,tmean),name="mean",mode="lines",line=meandashline,hoverinfo="x+y") }
             fig <- add_trace(fig,type="scatter",x=c(x,z[n]),y=c(tmedian,tmedian),name="median",mode="lines",line=mediandashline,hoverinfo="x+y") %>%
               add_trace(.,type="scatter",x=c(x,z[n]),y=c(tmode,tmode),name="mode",mode="lines",line=modedashline,hoverinfo="x+y")
-            xmmm <- list(x=x,y=legendy,text=paste(sep="","<i>x</i>",bsym,"=",esym,format(x,digits=4),"<br><i>t</i><sub>mean</sub>(<i>x</i>)",bsym,"=",esym,format(tmean,digits=4),"<br><i>t</i><sub>median</sub>(<i>x</i>)",bsym,"=",esym,format(tmedian,digits=4),"<br><i>t</i><sub>mode</sub>(<i>x</i>)",bsym,"=",esym,format(tmode,digits=4)),xref="x",yref="y",xanchor="right",yanchor="bottom",align="right",showarrow=FALSE)
+            xmmm <- list(x=x,y=legendy,text=paste(sep="","<i>x</i>",bsym,"=",esym,format(x,digits=4),"<br><i>t</i><sub>mean</sub>(<i>x</i>)",bsym,"=",esym,round(tmean,3),"<br><i>t</i><sub>median</sub>(<i>x</i>)",bsym,"=",esym,round(tmedian,3),"<br><i>t</i><sub>mode</sub>(<i>x</i>)",bsym,"=",esym,round(tmode,3)),xref="x",yref="y",xanchor="right",yanchor="bottom",align="right",showarrow=FALSE)
           }
           else
           {
             if(is.finite(tmean)) { fig <- add_trace(fig,type="scatter",x=c(z[1],x),y=c(tmean,tmean),name="mean",mode="lines",line=meandashline,hoverinfo="x+y") }
             fig <- add_trace(fig,type="scatter",x=c(z[1],x),y=c(tmedian,tmedian),name="median",mode="lines",line=mediandashline,hoverinfo="x+y") %>%
               add_trace(.,type="scatter",x=c(z[1],x),y=c(tmode,tmode),name="mode",mode="lines",line=modedashline,hoverinfo="x+y")
-            xmmm <- list(x=x,y=legendy,text=paste(sep="","<i>x</i>",bsym,"=",esym,format(x,digits=4),"<br><i>t</i><sub>mean</sub>(<i>x</i>)",bsym,"=",esym,format(tmean,digits=4),"<br><i>t</i><sub>median</sub>(<i>x</i>)",bsym,"=",esym,format(tmedian,digits=4),"<br><i>t</i><sub>mode</sub>(<i>x</i>)",bsym,"=",esym,format(tmode,digits=4)),xref="x",yref="y",xanchor="left",yanchor="bottom",align="left",showarrow=FALSE)
+            xmmm <- list(x=x,y=legendy,text=paste(sep="","<i>x</i>",bsym,"=",esym,format(x,digits=4),"<br><i>t</i><sub>mean</sub>(<i>x</i>)",bsym,"=",esym,round(tmean,3),"<br><i>t</i><sub>median</sub>(<i>x</i>)",bsym,"=",esym,round(tmedian,3),"<br><i>t</i><sub>mode</sub>(<i>x</i>)",bsym,"=",esym,round(tmode,3)),xref="x",yref="y",xanchor="left",yanchor="bottom",align="left",showarrow=FALSE)
           }
           if(is.finite(tmean)) { fig <- add_trace(fig,type="scatter",x=z,y=tmeans,name="mean(<i>z</i>)",mode="lines",line=meanline,hoverinfo="x+y") }
           fig <- add_trace(fig,type="scatter",x=z,y=tmedians,name="median(<i>z</i>)",mode="lines",line=medianline,hoverinfo="x+y") %>%
@@ -5356,14 +5332,14 @@ Analytical <- R6::R6Class("Analytical",
             fig <- add_trace(fig,type="scatter",x=c(x,z[n]),y=c(tupper,tupper),name=paste(sep="","<i>t</i><sub>",format(Pupper,digits=4),"</sub>"),mode="lines",line=upperdashline,hoverinfo="x+y") %>%
               add_trace(.,type="scatter",x=c(x,z[n]),y=c(thalf,thalf),name=paste(sep="","<i>t</i><sub>",format(Phalf,digits=4),"</sub>"),mode="lines",line=halfdashline,hoverinfo="x+y") %>%
               add_trace(.,type="scatter",x=c(x,z[n]),y=c(tlower,tlower),name=paste(sep="","<i>t</i><sub>",format(Plower,digits=4),"</sub>"),mode="lines",line=lowerdashline,hoverinfo="x+y")
-            xmmm <- list(x=x,y=legendy,text=paste(sep="","<i>x</i>",bsym,"=",esym,format(x,digits=4),"<br><i>t</i><sub>",format(Pupper,digits=4),"</sub>(<i>x</i>)",bsym,"=",esym,format(tupper,digits=4),"<br><i>t</i><sub>",format(Phalf,digits=4),"</sub>(<i>x</i>)",bsym,"=",esym,format(thalf,digits=4),"<br><i>t</i><sub>",format(Plower,digits=4),"</sub>(<i>x</i>)",bsym,"=",esym,format(tlower,digits=4)),xref="x",yref="y",xanchor="right",yanchor="bottom",align="right",showarrow=FALSE)
+            xmmm <- list(x=x,y=legendy,text=paste(sep="","<i>x</i>",bsym,"=",esym,format(x,digits=4),"<br><i>t</i><sub>",format(Pupper,digits=4),"</sub>(<i>x</i>)",bsym,"=",esym,round(tupper,3),"<br><i>t</i><sub>",format(Phalf,digits=4),"</sub>(<i>x</i>)",bsym,"=",esym,round(thalf,3),"<br><i>t</i><sub>",format(Plower,digits=4),"</sub>(<i>x</i>)",bsym,"=",esym,round(tlower,3)),xref="x",yref="y",xanchor="right",yanchor="bottom",align="right",showarrow=FALSE)
           }
           else
           {
             fig <- add_trace(fig,type="scatter",x=c(z[1],x),y=c(tupper,tupper),name=paste(sep="","<i>t</i><sub>",format(Pupper,digits=4),"</sub>"),mode="lines",line=upperdashline,hoverinfo="x+y") %>%
               add_trace(.,type="scatter",x=c(z[1],x),y=c(thalf,thalf),name=paste(sep="","<i>t</i><sub>",format(Phalf,digits=4),"</sub>"),mode="lines",line=halfdashline,hoverinfo="x+y") %>%
               add_trace(.,type="scatter",x=c(z[1],x),y=c(tlower,tlower),name=paste(sep="","<i>t</i><sub>",format(Plower,digits=4),"</sub>"),mode="lines",line=lowerdashline,hoverinfo="x+y")
-            xmmm <- list(x=x,y=legendy,text=paste(sep="","<i>x</i>",bsym,"=",esym,format(x,digits=4),"<br><i>t</i><sub>",format(Pupper,digits=4),"</sub>(<i>x</i>)",bsym,"=",esym,format(tupper,digits=4),"<br><i>t</i><sub>",format(Phalf,digits=4),"</sub>(<i>x</i>)",bsym,"=",esym,format(thalf,digits=4),"<br><i>t</i><sub>",format(Plower,digits=4),"</sub>(<i>x</i>)",bsym,"=",esym,format(tlower,digits=4)),xref="x",yref="y",xanchor="left",yanchor="bottom",align="left",showarrow=FALSE)
+            xmmm <- list(x=x,y=legendy,text=paste(sep="","<i>x</i>",bsym,"=",esym,format(x,digits=4),"<br><i>t</i><sub>",format(Pupper,digits=4),"</sub>(<i>x</i>)",bsym,"=",esym,round(tupper,3),"<br><i>t</i><sub>",format(Phalf,digits=4),"</sub>(<i>x</i>)",bsym,"=",esym,round(thalf,3),"<br><i>t</i><sub>",format(Plower,digits=4),"</sub>(<i>x</i>)",bsym,"=",esym,round(tlower,3)),xref="x",yref="y",xanchor="left",yanchor="bottom",align="left",showarrow=FALSE)
           }
           fig <- add_trace(fig,type="scatter",x=z,y=tuppers,name=paste(sep="","<i>t</i><sub>",format(Pupper,digits=4),"</sub>"),mode="lines",line=upperline,hoverinfo="x+y") %>%
             add_trace(.,type="scatter",x=z,y=thalfs,name=paste(sep="","<i>t</i><sub>",format(Phalf,digits=4),"</sub>"),mode="lines",line=halfline,hoverinfo="x+y") %>%
@@ -5549,7 +5525,7 @@ Analytical <- R6::R6Class("Analytical",
             q <- q+1
             if(q < 7) { lineopacity <- lineopacity-0.07 }
             else { lineopacity <- lineopacity+0.07 }
-            fig <- add_trace(fig,type="scatter3d",x=rep(z[j],n),y=t,z=Pt[,j],mode="lines",line=Ptline,opacity=lineopacity,hovertemplate=hover3D,legendgroup="Ptz",visible="legendonly",showlegend=FALSE)
+            fig <- add_trace(fig,type="scatter3d",x=rep(z[j],m),y=t,z=Pt[,j],mode="lines",line=Ptline,opacity=lineopacity,hovertemplate=hover3D,legendgroup="Ptz",visible="legendonly",showlegend=FALSE)
           }
           if(kindex > 0) { fig <- add_trace(fig,type="scatter3d",x=c(k,k),y=c(t[1],t[1]),z=c(0,Pt[1,kindex]),mode="lines",line=Ptline,hovertemplate=hover3D,legendgroup="Ptz",visible="legendonly",showlegend=FALSE) }
           fig <-add_trace(fig,type="surface",x=z,y=t,z=Pt,name="<i>P<sub>t</sub></i>(<i>t</i>|<i>z</i>)",showscale=FALSE,lighting=shine,lightposition=rise,colorscale=gradient,reversescale=reverse,hovertemplate=hover3D,visible="legendonly",showlegend=TRUE)
