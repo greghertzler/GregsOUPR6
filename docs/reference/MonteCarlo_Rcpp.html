@@ -57,9 +57,9 @@
 <span></span>
 <span><span class="fu">RcppOUPMCBackwardCountX</span><span class="op">(</span><span class="va">backward</span>,<span class="va">x</span>,<span class="va">phi</span>,<span class="va">rho</span>,<span class="va">r</span>,<span class="va">ds</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">RcppOUPMCForwardCountT</span><span class="op">(</span><span class="va">forward</span>,<span class="va">k</span>,<span class="va">dt</span>,<span class="va">rho</span>,<span class="va">mu</span>,<span class="va">sigma</span>,<span class="va">Ppct</span><span class="op">)</span></span>
+<span><span class="fu">RcppOUPMCForwardCountT</span><span class="op">(</span><span class="va">forward</span>,<span class="va">k</span>,<span class="va">s</span>,<span class="va">dt</span>,<span class="va">rho</span>,<span class="va">mu</span>,<span class="va">sigma</span>,<span class="va">Ppct</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">RcppOUPMCBoundedCountT</span><span class="op">(</span><span class="va">fpt</span>,<span class="va">m</span>,<span class="va">dt</span>,<span class="va">Ppct</span><span class="op">)</span></span>
+<span><span class="fu">RcppOUPMCBoundedCountT</span><span class="op">(</span><span class="va">fpt</span>,<span class="va">m</span>,<span class="va">s</span>,<span class="va">dt</span>,<span class="va">Ppct</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">RcppOUPMCHeatCountZ</span><span class="op">(</span><span class="va">matPaths</span>,<span class="va">z</span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -152,6 +152,10 @@
 <dd><p>discount rate 0&lt;r</p></dd>
 
 
+<dt id="arg-s">s<a class="anchor" aria-label="anchor" href="#arg-s"></a></dt>
+<dd><p>initial time for initial value problems</p></dd>
+
+
 <dt id="arg-ppct">Ppct<a class="anchor" aria-label="anchor" href="#arg-ppct"></a></dt>
 <dd><p>probability for a percentile 0.01&lt;pct&lt;0.99</p></dd>
 
@@ -231,7 +235,7 @@ second and third columns each have five entries containing the corresponding
 densities and probabilities.  The fourth and fifth columns contain contain m
 entries for either visiting time or first passage time densities and
 probabilities.  The columns are subset in R as:</p>
-<p></p><div class="sourceCode"><pre><code><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>pctdp <span class="ot">&lt;-</span> <span class="fu">RcppOUPMCForwardCountT</span>(forward,k,dt,rho,mu,sigma,Ppct)</span>
+<p></p><div class="sourceCode"><pre><code><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>pctdp <span class="ot">&lt;-</span> <span class="fu">RcppOUPMCForwardCountT</span>(forward,k,s,dt,rho,mu,sigma,Ppct)</span>
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>mode <span class="ot">&lt;-</span> pctdp[<span class="dv">1</span>,<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>,drop<span class="ot">=</span><span class="cn">FALSE</span>]</span>
 <span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>median <span class="ot">&lt;-</span> pctdp[<span class="dv">2</span>,<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>,drop<span class="ot">=</span><span class="cn">FALSE</span>]</span>
 <span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>mean <span class="ot">&lt;-</span> pctdp[<span class="dv">3</span>,<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>,drop<span class="ot">=</span><span class="cn">FALSE</span>]</span>

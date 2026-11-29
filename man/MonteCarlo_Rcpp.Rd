@@ -28,9 +28,9 @@ RcppOUPMCForwardCountY(forward,y,psi)
 
 RcppOUPMCBackwardCountX(backward,x,phi,rho,r,ds)
 
-RcppOUPMCForwardCountT(forward,k,dt,rho,mu,sigma,Ppct)
+RcppOUPMCForwardCountT(forward,k,s,dt,rho,mu,sigma,Ppct)
 
-RcppOUPMCBoundedCountT(fpt,m,dt,Ppct)
+RcppOUPMCBoundedCountT(fpt,m,s,dt,Ppct)
 
 RcppOUPMCHeatCountZ(matPaths,z)
 }
@@ -76,6 +76,8 @@ RcppOUPMCHeatCountZ(matPaths,z)
 \item{phi}{<=0 for integral -inf to x, >0 for integral x to inf}
 
 \item{r}{discount rate 0<r}
+
+\item{s}{initial time for initial value problems}
 
 \item{Ppct}{probability for a percentile 0.01<pct<0.99}
 
@@ -195,7 +197,7 @@ densities and probabilities.  The fourth and fifth columns contain contain m
 entries for either visiting time or first passage time densities and
 probabilities.  The columns are subset in R as:
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{pctdp <- RcppOUPMCForwardCountT(forward,k,dt,rho,mu,sigma,Ppct)
+\if{html}{\out{<div class="sourceCode">}}\preformatted{pctdp <- RcppOUPMCForwardCountT(forward,k,s,dt,rho,mu,sigma,Ppct)
 mode <- pctdp[1,1:3,drop=FALSE]
 median <- pctdp[2,1:3,drop=FALSE]
 mean <- pctdp[3,1:3,drop=FALSE]
