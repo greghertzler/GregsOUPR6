@@ -11,7 +11,7 @@ csv file with 1519 rows and 6 columns
 https://seekingalpha.com/symbol/EECXM
 }
 \description{
-European Union Emission Trading System
+European Union Emission Trading System.
 }
 \details{
 \itemize{
@@ -23,6 +23,6 @@ European Union Emission Trading System
 \item Day: time variable in days since 1 January 2021
 }
 
-Daily price of Carbon Permits from 1 January 2021 to 31 December 2025
+Daily price of Carbon Permits from 1 January 2021 to 31 December 2025.
 }
 \keyword{datasets}

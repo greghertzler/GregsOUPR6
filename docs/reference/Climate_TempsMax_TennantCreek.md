@@ -1,6 +1,6 @@
 # Maximum daily temperatures at Tennant Creek
 
-Climate Data Online
+Climate Data Online.
 
 ## Format
 

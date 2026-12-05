@@ -11,7 +11,7 @@ csv file with 8888 rows and 2 columns
 http://www.bom.gov.au/climate/data/?ref=ftr, Station number 090015
 }
 \description{
-Climate Data Online
+Climate Data Online.
 }
 \details{
 \itemize{

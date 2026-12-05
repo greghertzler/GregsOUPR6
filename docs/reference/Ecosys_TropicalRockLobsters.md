@@ -22,7 +22,7 @@ https://doi.org/10.25919/nzrp-6702
 - EV: Exchange value in dollars as the value of ecosystem services as if
   a market existed
 
-Regions are aggregated for all of Australia
+Regions are aggregated for all of Australia.
 
 ## Author
 

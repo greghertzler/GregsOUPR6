@@ -1,6 +1,6 @@
 # Price of Carbon
 
-European Union Emission Trading System
+European Union Emission Trading System.
 
 ## Format
 
@@ -24,4 +24,4 @@ https://seekingalpha.com/symbol/EECXM
 
 - Day: time variable in days since 1 January 2021
 
-Daily price of Carbon Permits from 1 January 2021 to 31 December 2025
+Daily price of Carbon Permits from 1 January 2021 to 31 December 2025.

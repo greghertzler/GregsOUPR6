@@ -1,6 +1,6 @@
 # Maximum daily temperatures at Cape Otway
 
-Climate Data Online
+Climate Data Online.
 
 ## Format
 

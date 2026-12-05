@@ -1,6 +1,6 @@
 # Maximum daily temperatures at Darwin
 
-Climate Data Online
+Climate Data Online.
 
 ## Format
 

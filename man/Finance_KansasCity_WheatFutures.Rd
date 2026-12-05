@@ -11,7 +11,7 @@ csv file with 250 rows and 8 columns
 https://finance.yahoo.com/quote (search for KE=F)
 }
 \description{
-Kansas City Hard Red Wheat Futures
+Kansas City Hard Red Wheat Futures.
 }
 \details{
 \itemize{
@@ -25,6 +25,6 @@ Kansas City Hard Red Wheat Futures
 \item Year: time variable as decimal year
 }
 
-Daily futures for September 2025 maturity from 1 July 2024 to 30 June 2025
+Daily futures for September 2025 maturity from 1 July 2024 to 30 June 2025.
 }
 \keyword{datasets}

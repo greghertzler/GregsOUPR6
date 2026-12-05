@@ -1,6 +1,6 @@
 # Exchange Rates
 
-US Dollars per Australian Dollar
+US Dollars per Australian Dollar.
 
 ## Format
 

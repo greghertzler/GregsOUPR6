@@ -21,7 +21,7 @@ National data for Australia's ecosystem services: fisheries biomass provisioning
 \item EV: Exchange value in dollars as the value of ecosystem services as if a market existed
 }
 
-Regions are aggregated for all of Australia
+Regions are aggregated for all of Australia.
 }
 \author{
 Pascoe, Sean; Liu, Ning; Scheufele, Gabriela; Tetreault Campbell, Sally; & Schmidt, Becky, 2024

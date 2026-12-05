@@ -11,7 +11,7 @@ csv file with 258 rows and 7 columns
 https://finance.yahoo.com/quote (search for AUDUSD=X)
 }
 \description{
-US Dollars per Australian Dollar
+US Dollars per Australian Dollar.
 }
 \details{
 \itemize{
