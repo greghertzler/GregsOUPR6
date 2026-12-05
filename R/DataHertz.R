@@ -527,7 +527,7 @@ NULL
 
 #' Price of Carbon
 #'
-#' European Union Emission Trading System
+#' European Union Emission Trading System.
 #'
 #' \itemize{
 #'   \item Year: time variable as decimal year
@@ -538,7 +538,7 @@ NULL
 #'   \item Day: time variable in days since 1 January 2021
 #' }
 #'
-#' Daily price of Carbon Permits from 1 January 2021 to 31 December 2025
+#' Daily price of Carbon Permits from 1 January 2021 to 31 December 2025.
 #'
 #' @docType data
 #' @keywords datasets
@@ -592,7 +592,7 @@ NULL
 
 #' Maximum daily temperatures at Cape Otway
 #'
-#' Climate Data Online
+#' Climate Data Online.
 #'
 #' \itemize{
 #'   \item Year: time variable in daily increments
@@ -611,7 +611,7 @@ NULL
 
 #' Maximum daily temperatures at Darwin
 #'
-#' Climate Data Online
+#' Climate Data Online.
 #'
 #' \itemize{
 #'   \item Year: time variable in daily increments
@@ -630,7 +630,7 @@ NULL
 
 #' Maximum daily temperatures at Tennant Creek
 #'
-#' Climate Data Online
+#' Climate Data Online.
 #'
 #' \itemize{
 #'   \item Year: time variable in daily increments
@@ -810,7 +810,7 @@ NULL
 #'   \item EV: Exchange value in dollars as the value of ecosystem services as if a market existed
 #' }
 #'
-#' Regions are aggregated for all of Australia
+#' Regions are aggregated for all of Australia.
 #'
 #' @docType data
 #' @keywords datasets
@@ -846,7 +846,7 @@ NULL
 
 #' Futures Prices
 #'
-#' Kansas City Hard Red Wheat Futures
+#' Kansas City Hard Red Wheat Futures.
 #'
 #' \itemize{
 #'   \item Day: time variable in days since 1 July 2024
@@ -859,7 +859,7 @@ NULL
 #'   \item Year: time variable as decimal year
 #' }
 #'
-#' Daily futures for September 2025 maturity from 1 July 2024 to 30 June 2025
+#' Daily futures for September 2025 maturity from 1 July 2024 to 30 June 2025.
 #'
 #' @docType data
 #' @keywords datasets
@@ -870,7 +870,7 @@ NULL
 
 #' Exchange Rates
 #'
-#' US Dollars per Australian Dollar
+#' US Dollars per Australian Dollar.
 #'
 #' \itemize{
 #'   \item Day: time variable in days since 1 July 2024
