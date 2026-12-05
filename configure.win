@@ -4,12 +4,16 @@
 
 echo "Configuring conditional compilation..."
 
+# --- Backup DESCRIPTION
+cp DESCRIPTION DESCRIPTION.bak
+
 # --- Sys.setenv(DISABLE_RCPP_PARALLEL = "1") ---
 DISABLE_FLAG=${DISABLE_RCPP_PARALLEL:-0}
 if [ "$DISABLE_FLAG" = "1" ]; then
     echo "  RcppParallel manually disabled — building with Rcpp only."
     PKG_CPPFLAGS="-DNO_PARALLEL"
     PKG_LIBS=""
+    sed -i 's/, RcppParallel//' DESCRIPTION
 
 # --- Detect RcppParallel ---
 else
@@ -22,27 +26,46 @@ else
       echo "  RcppParallel not found — building with Rcpp only."
       PKG_CPPFLAGS="-DNO_PARALLEL"
       PKG_LIBS=""
+      sed -i 's/, RcppParallel//' DESCRIPTION
   fi
 fi
 
+# --- Sys.setenv(DISABLE_DQRNG = "1") ---
+DISABLE_FLAG=${DISABLE_DQRNG:-0}
+if [ "$DISABLE_FLAG" = "1" ]; then
+    echo "  dqrng manually disabled."
+    sed -i 's/, dqrng//' DESCRIPTION
+
 # --- Detect dqrng ---
-DQRNG_HOME=$(Rscript -e "cat(system.file(package='dqrng',lib.loc=.libPaths()))" 2>/dev/null)
-if [ -n "$DQRNG_HOME" ]; then
-    echo "  dqrng found at: $DQRNG_HOME"
-    PKG_CPPFLAGS="$PKG_CPPFLAGS -DUSE_DQRNG -I$DQRNG_HOME/include"
 else
-    echo "  dqrng not found — building without it."
-    PKG_CPPFLAGS="$PKG_CPPFLAGS -DNO_DQRNG"
+  DQRNG_HOME=$(Rscript -e "cat(system.file(package='dqrng',lib.loc=.libPaths()))" 2>/dev/null)
+  if [ -n "$DQRNG_HOME" ]; then
+      echo "  dqrng found at: $DQRNG_HOME"
+      PKG_CPPFLAGS="$PKG_CPPFLAGS -DUSE_DQRNG -I$DQRNG_HOME/include"
+  else
+      echo "  dqrng not found — building without it."
+      PKG_CPPFLAGS="$PKG_CPPFLAGS -DNO_DQRNG"
+      sed -i 's/, dqrng//' DESCRIPTION
+  fi
 fi
 
+# --- Sys.setenv(DISABLE_SITMO = "1") ---
+DISABLE_FLAG=${DISABLE_SITMO:-0}
+if [ "$DISABLE_FLAG" = "1" ]; then
+    echo "  sitmo manually disabled."
+    sed -i 's/, sitmo//' DESCRIPTION
+
 # --- Detect sitmo ---
-SITMO_HOME=$(Rscript -e "cat(system.file(package='sitmo',lib.loc=.libPaths()))" 2>/dev/null)
-if [ -n "$SITMO_HOME" ]; then
-    echo "  sitmo found at: $SITMO_HOME"
-    PKG_CPPFLAGS="$PKG_CPPFLAGS -DUSE_SITMO -I$SITMO_HOME/include"
 else
-    echo "  sitmo not found — building without it."
-    PKG_CPPFLAGS="$PKG_CPPFLAGS -DNO_SITMO"
+  SITMO_HOME=$(Rscript -e "cat(system.file(package='sitmo',lib.loc=.libPaths()))" 2>/dev/null)
+  if [ -n "$SITMO_HOME" ]; then
+      echo "  sitmo found at: $SITMO_HOME"
+      PKG_CPPFLAGS="$PKG_CPPFLAGS -DUSE_SITMO -I$SITMO_HOME/include"
+  else
+      echo "  sitmo not found — building without it."
+      PKG_CPPFLAGS="$PKG_CPPFLAGS -DNO_SITMO"
+      sed -i 's/, sitmo//' DESCRIPTION
+  fi
 fi
 
 # --- Ensure src directory exists ---
@@ -54,7 +77,8 @@ mkdir -p src
     echo "PKG_LIBS += $PKG_LIBS"
 } > src/Makevars
 
-# --- Copy ---
+# --- Copy MakeVars and restore DESCRIPTION ---
 cp src/Makevars src/Makevars.win
+cp DESCRIPTION.bak DESCRIPTION
 
 echo "Configuration complete."
