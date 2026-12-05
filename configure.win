@@ -13,7 +13,6 @@ if [ "$DISABLE_FLAG" = "1" ]; then
     echo "  RcppParallel manually disabled — building with Rcpp only."
     PKG_CPPFLAGS="-DNO_PARALLEL"
     PKG_LIBS=""
-    sed -i 's/, RcppParallel//' DESCRIPTION
 
 # --- Detect RcppParallel ---
 else
@@ -22,11 +21,11 @@ else
       echo "  RcppParallel found at: $RCPP_PARALLEL_HOME"
       PKG_CPPFLAGS="-DUSE_PARALLEL -I$RCPP_PARALLEL_HOME/include"
       PKG_LIBS=$(Rscript -e "RcppParallel::RcppParallelLibs()")
+      sed -i '/LinkingTo:/ s/$/, RcppParallel/' DESCRIPTION
   else
       echo "  RcppParallel not found — building with Rcpp only."
       PKG_CPPFLAGS="-DNO_PARALLEL"
       PKG_LIBS=""
-      sed -i 's/, RcppParallel//' DESCRIPTION
   fi
 fi
 
@@ -34,7 +33,6 @@ fi
 DISABLE_FLAG=${DISABLE_DQRNG:-0}
 if [ "$DISABLE_FLAG" = "1" ]; then
     echo "  dqrng manually disabled."
-    sed -i 's/, dqrng//' DESCRIPTION
 
 # --- Detect dqrng ---
 else
@@ -42,10 +40,10 @@ else
   if [ -n "$DQRNG_HOME" ]; then
       echo "  dqrng found at: $DQRNG_HOME"
       PKG_CPPFLAGS="$PKG_CPPFLAGS -DUSE_DQRNG -I$DQRNG_HOME/include"
+      sed -i '/LinkingTo:/ s/$/, dqrng/' DESCRIPTION
   else
       echo "  dqrng not found — building without it."
       PKG_CPPFLAGS="$PKG_CPPFLAGS -DNO_DQRNG"
-      sed -i 's/, dqrng//' DESCRIPTION
   fi
 fi
 
@@ -53,7 +51,6 @@ fi
 DISABLE_FLAG=${DISABLE_SITMO:-0}
 if [ "$DISABLE_FLAG" = "1" ]; then
     echo "  sitmo manually disabled."
-    sed -i 's/, sitmo//' DESCRIPTION
 
 # --- Detect sitmo ---
 else
@@ -61,10 +58,10 @@ else
   if [ -n "$SITMO_HOME" ]; then
       echo "  sitmo found at: $SITMO_HOME"
       PKG_CPPFLAGS="$PKG_CPPFLAGS -DUSE_SITMO -I$SITMO_HOME/include"
+      sed -i '/LinkingTo:/ s/$/, sitmo/' DESCRIPTION
   else
       echo "  sitmo not found — building without it."
       PKG_CPPFLAGS="$PKG_CPPFLAGS -DNO_SITMO"
-      sed -i 's/, sitmo//' DESCRIPTION
   fi
 fi
 
