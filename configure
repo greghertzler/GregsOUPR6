@@ -9,17 +9,8 @@ NUM_THREADS=${SERVER_CPU:-0}
 if [ "$NUM_THREADS" > "0" ]; then
   echo "  Server detected."
   if [ "$NUM_THREADS" > "1" ]; then
-    echo "  Server supports $NUM_THREADS threads."
-    RCPP_PARALLEL_HOME=$(Rscript -e "cat(system.file(package='RcppParallel',lib.loc=.libPaths()))" 2>/dev/null)
-    if [ -n "$RCPP_PARALLEL_HOME" ]; then
-        echo "  RcppParallel found at: $RCPP_PARALLEL_HOME"
-        PKG_CPPFLAGS="-DUSE_PARALLEL -I$RCPP_PARALLEL_HOME/include"
-        PKG_LIBS=$(Rscript -e "RcppParallel::RcppParallelLibs()")
-    else
-        echo "  RcppParallel not found — building with Rcpp only."
-        PKG_CPPFLAGS="-DNO_PARALLEL"
-        PKG_LIBS=""
-    fi
+    echo "  Server supports ${NUM_THREADS} threads."
+    PKG_CPPFLAGS="-DUSE_PARALLEL
   else
     echo "  Server does not support parallel processing."
     PKG_CPPFLAGS="-DNO_PARALLEL"
