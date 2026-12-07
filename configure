@@ -4,12 +4,10 @@
 
 echo "Configuring conditional compilation..."
 
-# --- Detect server ---
-if [ -n "$RSTUDIO_CONNECT_URL" || -n "$CONNECT_SERVER" ]; then
+# --- Detect server using its variable SERVER_CPU ---
+NUM_THREADS=${SERVER_CPU:-0}
+if [ "$NUM_THREADS" > "0" ]; then
   echo "  Server detected."
-
-# --- Find threads from server variable RCPP_PARALLEL_NUM_THREADS ---
-  NUM_THREADS=${RCPP_PARALLEL_NUM_THREADS:-0}
   if [ "$NUM_THREADS" > "1" ]; then
     echo "  Server supports $NUM_THREADS threads."
     RCPP_PARALLEL_HOME=$(Rscript -e "cat(system.file(package='RcppParallel',lib.loc=.libPaths()))" 2>/dev/null)
@@ -22,12 +20,8 @@ if [ -n "$RSTUDIO_CONNECT_URL" || -n "$CONNECT_SERVER" ]; then
         PKG_CPPFLAGS="-DNO_PARALLEL"
         PKG_LIBS=""
     fi
-  elif [ "$NUM_THREADS" = "1" ]; then
-    echo "  Server does not support parallel processing."
-    PKG_CPPFLAGS="-DNO_PARALLEL"
-    PKG_LIBS=""
   else
-    echo "  Server threads unknown."
+    echo "  Server does not support parallel processing."
     PKG_CPPFLAGS="-DNO_PARALLEL"
     PKG_LIBS=""
   fi
