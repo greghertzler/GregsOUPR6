@@ -5,7 +5,7 @@
 echo "Configuring conditional compilation..."
 
 # --- Detect server ---
-if[ -n "$RSTUDIO_CONNECT_URL" || -n "$CONNECT_SERVER" ]; then
+if [ -n "$RSTUDIO_CONNECT_URL" || -n "$CONNECT_SERVER" ]; then
   echo "  Server detected."
 
 # --- Find threads from server variable RCPP_PARALLEL_NUM_THREADS ---
