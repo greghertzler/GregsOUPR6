@@ -9,7 +9,7 @@ NUM_THREADS=${SERVER_CPU:-0}
 if [ "$NUM_THREADS" > "0" ]; then
   echo "  Server detected."
   if [ "$NUM_THREADS" > "1" ]; then
-    echo "  Server supports ${NUM_THREADS} threads."
+    echo "  Server supports "${NUM_THREADS}" threads."
     PKG_CPPFLAGS="-DUSE_PARALLEL
   else
     echo "  Server does not support parallel processing."
