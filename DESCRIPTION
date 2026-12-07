@@ -8,7 +8,7 @@ Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 URL: https://greghertzler.github.io/GregsOUPR6/, https://greghertzler.github.io/GregsOUPR6/OUP_Help.html, https://greghertzler.github.io/GregsOUPShiny/OUP_Shiny.html, https://real-options-adoption-resilience.shinyapps.io/GregsOUPShiny/
 Imports: plotly, shiny, stringr, clipr, Rcpp
-Suggests: testthat (>= 3.0.0)
+Suggests: RcppParallel, dqrng, sitmo, testthat (>= 3.0.0)
 LinkingTo: Rcpp
 SystemRequirements: GNU make
 Config/testthat/edition: 3

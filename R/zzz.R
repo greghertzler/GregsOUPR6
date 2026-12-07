@@ -13,8 +13,18 @@ NULL
 #' @export
 RcppParallelThreads = function()
 {
-  if(RcppParallelInstalled()) { return(RcppParallel::defaultNumThreads()) }
-  else { return(1) }
+  threads <- 1
+  if(RcppParallelInstalled())
+  {
+    if(nzchar(Sys.getenv("RSTUDIO_CONNECT_URL")) || nzchar(Sys.getenv("CONNECT_SERVER")))
+    {
+      envThreads <- Sys.getenv("RCPP_PARALLEL_NUM_THREADS", unset = "")
+      if(nzchar(envThreads)) { threads <- as.integer(envThreads) }
+      RcppParallel::setThreadOptions(numThreads = threads)
+    }
+    else { threads <- RcppParallel::defaultNumThreads() }
+  }
+  return(threads)
 }
 
 .onAttach <- function(libname,pkgname) {

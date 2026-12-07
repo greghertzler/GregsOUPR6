@@ -1,0 +1,4 @@
+#!/bin/sh
+rm -f src/Makevars src/*.o src/*.so
+
+echo "Cleanup complete."

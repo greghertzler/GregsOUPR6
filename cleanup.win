@@ -1,0 +1,4 @@
+#!/bin/sh
+rm -f src/Makevars.win src/*.o src/*.dll
+
+echo "Cleanup complete."
