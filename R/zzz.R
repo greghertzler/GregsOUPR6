@@ -42,7 +42,3 @@ RcppParallelThreads = function()
     else { sitmo <- "and without sitmo.\n" }
     packageStartupMessage(paste0(msg,parallel,dqrng,sitmo))
 }
-
-.onLoad <- function(libname,pkgname) {
-  Sys.getenv("RCPP_PARALLEL_NUM_THREADS")
-}
