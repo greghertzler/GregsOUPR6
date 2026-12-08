@@ -36,7 +36,7 @@ else
         echo "  dqrng found at: $DQRNG_HOME"
         PKG_CPPFLAGS="$PKG_CPPFLAGS -DUSE_DQRNG -I$DQRNG_HOME/include"
     else
-        echo "  dqrng or BH not found — building without dqrng."
+        echo "  dqrng not found — building without dqrng."
         PKG_CPPFLAGS="$PKG_CPPFLAGS -DNO_DQRNG"
     fi
 fi
