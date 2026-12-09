@@ -20,7 +20,7 @@ else
         # RCPP_PARALLEL_LIBS=$("$RSCRIPT" -e "RcppParallel::RcppParallelLibs()")
         # PKG_CPPFLAGS="$PKG_CPPFLAGS -DUSE_PARALLEL -I$RCPP_PARALLEL_HOME/include $RCPP_PARALLEL_CXXFLAGS"
         # PKG_LIBS="$PKG_LIBS $RCPP_PARALLEL_LIBS"
-        PKG_CPPFLAGS="$PKG_CPPFLAGS -DUSE_PARALLEL -I$RCPP_PARALLEL_HOME/include
+        PKG_CPPFLAGS="$PKG_CPPFLAGS -DUSE_PARALLEL -I$RCPP_PARALLEL_HOME/include"
         PKG_LIBS=$("$RSCRIPT" -e "RcppParallel::RcppParallelLibs()")
     else
         echo "  RcppParallel not found — building with Rcpp only."
