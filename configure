@@ -16,10 +16,12 @@ else
     RCPP_PARALLEL_HOME=$("$RSCRIPT" -e "cat(system.file(package='RcppParallel'))" 2>/dev/null)
     if [ -n "$RCPP_PARALLEL_HOME" ]; then
         echo "  RcppParallel found at: $RCPP_PARALLEL_HOME"
-        RCPP_PARALLEL_CXXFLAGS=$("$RSCRIPT" -e "RcppParallel::CxxFlags()")
-        RCPP_PARALLEL_LIBS=$("$RSCRIPT" -e "RcppParallel::RcppParallelLibs()")
-        PKG_CPPFLAGS="$PKG_CPPFLAGS -DUSE_PARALLEL -I$RCPP_PARALLEL_HOME/include $RCPP_PARALLEL_CXXFLAGS"
-        PKG_LIBS="$PKG_LIBS $RCPP_PARALLEL_LIBS"
+        # RCPP_PARALLEL_CXXFLAGS=$("$RSCRIPT" -e "RcppParallel::CxxFlags()")
+        # RCPP_PARALLEL_LIBS=$("$RSCRIPT" -e "RcppParallel::RcppParallelLibs()")
+        # PKG_CPPFLAGS="$PKG_CPPFLAGS -DUSE_PARALLEL -I$RCPP_PARALLEL_HOME/include $RCPP_PARALLEL_CXXFLAGS"
+        # PKG_LIBS="$PKG_LIBS $RCPP_PARALLEL_LIBS"
+        PKG_CPPFLAGS="$PKG_CPPFLAGS -DUSE_PARALLEL -I$RCPP_PARALLEL_HOME/include
+        PKG_LIBS=$("$RSCRIPT" -e "RcppParallel::RcppParallelLibs()")
     else
         echo "  RcppParallel not found — building with Rcpp only."
         PKG_CPPFLAGS="$PKG_CPPFLAGS -DNO_PARALLEL"
@@ -59,7 +61,6 @@ fi
 # --- Write src/Makevars ---
 mkdir -p src
 {
-    echo "CXX_STD = CXX17"
     echo "PKG_CPPFLAGS += $PKG_CPPFLAGS"
     echo "PKG_LIBS += $PKG_LIBS"
 } > src/Makevars

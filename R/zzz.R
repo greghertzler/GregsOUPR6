@@ -4,6 +4,8 @@
 ## usethis namespace: start
 #' @useDynLib GregsOUPR6, .registration = TRUE
 #' @importFrom Rcpp  evalCpp
+#' @importFrom RcppParallel RcppParallelLibs
+NULL
 ## usethis namespace: end
 NULL
 
