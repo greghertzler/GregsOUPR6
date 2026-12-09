@@ -67,7 +67,6 @@ import(plotly)
 import(shiny)
 import(stringr)
 importFrom(Rcpp,evalCpp)
-importFrom(RcppParallel,RcppParallelLibs)
 importFrom(clipr,
   clipr_available,
   write_clip
