@@ -16,7 +16,11 @@ NULL
 RcppParallelThreads = function()
 {
   threads <- 1
-  if(RcppParallelInstalled()) { threads <- RcppParallel::defaultNumThreads() }
+  if(RcppParallelInstalled())
+  {
+    envThreads <- Sys.getenv("RCPP_PARALLEL_NUM_THREADS",unset="")
+    if(nzchar(envThreads)) { threads <- as.integer(envThreads) }
+  }
   return(threads)
 }
 
