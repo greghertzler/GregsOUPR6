@@ -16,26 +16,30 @@ Code:
 GregsOUPR6 package contains R6 objects and Rcpp/RcppParallel modules.  
 
 Install R6 objects and Rcpp/RcppParallel modules in RStudio:  
+devtools::install_github(“greghertzler/GregsOUPR6”,force=TRUE) or  
+remotes::install_github(“greghertzler/GregsOUPR6”,force=TRUE) or  
 pak::pak(“github::greghertzler/GregsOUPR6?reinstall”)  
 library(GregsOUPR6)  
 
 Shiny app:  
-<https://real-options-adoption-resilience.shinyapps.io/GregsOUPShiny/>  
+<https://greghertzler-roaroupshiny.share.connect.posit.cloud/>
 
 This document:  
 <https://greghertzler.github.io/GregsOUPR6/>  
 
 Other documents:  
-<https://greghertzler.github.io/GregsOUPR6/OUP_Help.html>  
-<https://greghertzler.github.io/GregsOUPShiny/OUP_Shiny.html>  
+<https://greghertzler.github.io/GregsOUPShiny/>  
+<https://greghertzler.github.io/GregsOUPExcel/>  
 
 repos:  
 <https://github.com/greghertzler/GregsOUPR6.git>  
 <https://github.com/greghertzler/GregsOUPShiny.git>  
+<https://github.com/greghertzler/GregsOUPExcel.git>
 
 bug reports:  
 <https://github.com/greghertzler/GregsOUPR6/issues/>  
 <https://github.com/greghertzler/GregsOUPShiny/issues/>  
+<https://github.com/greghertzler/GregsOUPExcel/issues/>
 
 # Package index
 

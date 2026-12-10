@@ -294,7 +294,7 @@ NULL
 #' @export
 OUPShiny = function()
 {
-  utils::browseURL("https://real-options-adoption-resilience.shinyapps.io/GregsOUPShiny/")
+  utils::browseURL("https://greghertzler-roaroupshiny.share.connect.posit.cloud/")
 }
 # help ----
 #' Function to list help files
@@ -322,11 +322,11 @@ OUPHelpView = function(help="General")
     }
     else if(help == "OUP_Shiny")
     {
-      utils::browseURL("https://greghertzler.github.io/GregsOUPShiny/OUP_Shiny.html")
+      utils::browseURL("https://greghertzler.github.io/GregsOUPShiny/")
     }
     else if(help == "OUP_Help")
     {
-      utils::browseURL("https://greghertzler.github.io/GregsOUPR6/OUP_Help.html")
+      utils::browseURL("https://greghertzler.github.io/GregsOUPExcel/")
     }
     else { utils::help(help,package="GregsOUPR6") }
   }
@@ -339,11 +339,11 @@ OUPHelpView = function(help="General")
     else if(i > m) { i <- m }
     if(i == m)
     {
-      utils::browseURL("https://greghertzler.github.io/GregsOUPR6/OUP_Help.html")
+      utils::browseURL("https://greghertzler.github.io/GregsOUPExcel/")
     }
     else if(i == m-1)
     {
-      utils::browseURL("https://greghertzler.github.io/GregsOUPShiny/OUP_Shiny.html")
+      utils::browseURL("https://greghertzler.github.io/GregsOUPShiny/")
     }
     else if(i == m-2)
     {
