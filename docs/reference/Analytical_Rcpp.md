@@ -334,15 +334,15 @@ of 4.5 GHz.
     Unit: milliseconds             R6      R6+           R6+
               function  single-thread     Rcpp  RcppParallel
     --------------------------------------------------------
-               Density        225.656   7.2685        1.1125
-           Probability       5412.144  11.6550        1.5818
-        DoubleIntegral       6909.977  21.6572        2.6955
-                Option       5187.448  24.1113        2.9611
-            Obligation        347.682   3.9241        0.7776
+               Density        225.656   7.2363        1.8363
+           Probability       5412.144   6.8312        1.8014
+        DoubleIntegral       6909.977  16.4649        3.0418
+                Option       5187.448  19.3761        3.5667
+            Obligation        347.682   3.8062        1.6849
 
-R6+Rcpp calculates from 31.0 to 464.4 times faster than R6
-single-thread. R6+RcppParallel calculates from 5.0 to 8.1 times faster
-than R6+Rcpp and from 202.8 to 3421.5 times faster than R6
+R6+Rcpp calculates from 31.2 to 792.3 times faster than R6
+single-thread. R6+RcppParallel calculates from 2.3 to 5.4 times faster
+than R6+Rcpp and from 122.9 to 2271.7 times faster than R6
 single-thread.
 
 For 40,000 Options, the Option Envelope requires 200 searches in the
@@ -353,11 +353,11 @@ parallel code for the Decision Threshold. Below are the median times:
     Unit: milliseconds             R6      R6+           R6+
               function  single-thread     Rcpp  RcppParallel
     --------------------------------------------------------
-        OptionEnvelope        651.259   3.7036        0.7437
-     DecisionThreshold        236.470   1.3693
+        OptionEnvelope        651.259   4.8344        2.0509
+     DecisionThreshold        236.470   2.3560
 
-R6+Rcpp calculates 174.5 and 172.7 times faster than R6 single-thread.
-R6+RcppParallel calculates 5.0 times faster than R6+Rcpp and 875.7 times
+R6+Rcpp calculates 134.7 and 100.4 times faster than R6 single-thread.
+R6+RcppParallel calculates 2.4 times faster than R6+Rcpp and 317.5 times
 faster than R6 single-thread.
 
 Passage Time calculations are expensive. The mode, median and
@@ -368,23 +368,23 @@ Times:
     Unit: milliseconds                    R6      R6+           R6+
                      function  single-thread     Rcpp  RcppParallel
     ---------------------------------------------------------------
-    PassageTimeModeMedianMean       4576.543  22.3153        2.9293
-       PassageTimePercentiles       4246.912  17.4183        2.3781
-           PassageTimeDensity       2091.740  11.1987        1.6769
-       PassageTimeProbability       3217.157  11.2643        1.5363
+    PassageTimeModeMedianMean       4576.543  16.7146        3.3106
+       PassageTimePercentiles       4246.912   9.6443        2.3701
+           PassageTimeDensity       2091.740   8.7038        2.1361
+       PassageTimeProbability       3217.157   6.2449        1.8033
 
-R6+Rcpp calculates from 186.8 to 285.6 times faster than R6
-single-thread. R6+RcppParallel calculates from 6.7 to 7.6 times faster
-than R6+Rcpp and from 1247.4 to 2094.1 times faster than R6
+R6+Rcpp calculates from 240.3 to 515.2 times faster than R6
+single-thread. R6+RcppParallel calculates from 3.5 to 5.0 times faster
+than R6+Rcpp and from 979.2 to 1791.9 times faster than R6
 single-thread.
 
 After Rcpp versions of the functions were coded, all but
 DecisionThreshold were translated into RcppParallel versions.
 RccpParallel uses Intel's Threading Building Blocks (TBB) on the CPU.
-Unlike parallel processing on a GPU or accelerator, memory isn't copied
-and there is less overhead. On trivially small problems, sequential
-versions calculate faster. On large problems, parallel versions
-calculate several times faster.
+Unlike parallel processing on a GPU or accelerator, there is less
+overhead. On trivially small problems, sequential versions calculate
+faster. On large problems, parallel versions calculate several times
+faster.
 
 RcppParallel is an optional package. If it is installed, it will be
 used. Function RcppParallelInstalled() will enquire whether code is
@@ -406,13 +406,13 @@ median times for comparison with some of the previous results:
     Unit: milliseconds           R6+        Console
               function  RcppParallel   RcppParallel
     -----------------------------------------------
-               Density        1.1125         0.9925
-           Probability        1.5818         1.4358
-       Double Integral        2.6955         2.5753
-                Option        2.9611         2.8299
-            Obligation        0.7776         0.5291
+               Density        1.8363         1.7949
+           Probability        1.8014         1.7912
+       Double Integral        3.0418         2.9284
+                Option        3.5667         3.2833
+            Obligation        1.6849         1.5267
 
-The extra times taken by the R6 object are fractions of a millisecond.
+The extra times taken by the R6 object are tenths of a millisecond.
 Although slower, the R6 object has advantages over the console. All
 inputs are optional and are coordinated across functions. Enter an input
 once and calculate several outputs. The R6 object is reactive. In other
@@ -424,27 +424,28 @@ to outputs. Outputs can be stale. Another advantage of the R6 object is
 predefined plots with Plotly. The same result can plotted different ways
 without recalculation.
 
-More threads are faster, but 12 seem to be enough. Here are
+More threads are faster, but 12 seem to be plenty. Here are
 microbenchmark median times for calculating 40,000 Transition
 Probabilities, by the number of threads:
 
     Unit: milliseconds
                threads  Probability    threads  Probability
     -------------------------------------------------------
-                     1      11.6022          7       2.5224
-                     2      11.6015          8       2.7832
-                     3       4.2567          9       2.4505
-                     4       4.2533         10       2.4361
-                     5       3.3214         11       2.3523
-                     6       2.8246         12       2.2651
+                     1       7.1151          7       1.7817
+                     2       7.0533          8       2.0067
+                     3       2.6818          9       1.7791
+                     4       2.6592         10       1.7725
+                     5       2.1799         11       1.7063
+                     6       1.9083         12       1.8014
 
-These times do not match up with previous times. Those were done
-yesterday. Come back tomorrow and the times will be different again. But
-the changes in times by thread number should be similar. If you need
-four threads for something else, you can use the RcppParallel commands:
+The time for 12 threads is the previous RcppParallel time. The time for
+1 thread is slightly slower than the previous Rcpp time. And there is an
+anomaly for 8 threads which doesn't disappear with further testing. The
+bottom line is: six threads are enough. If you need six threads for
+something else, you can use the RcppParallel commands:
 
      library(RcppParallel)
      defaultNumThreads()
-     setThreadOptions(numThreads=8)
+     setThreadOptions(numThreads=6)
 
 Potentially, the Rcpp functions could be imported into other packages.

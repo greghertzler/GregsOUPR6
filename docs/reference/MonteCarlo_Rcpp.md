@@ -430,7 +430,7 @@ than 1,000 paths. So users get no choice. RcppParallel functions are
 compiled if RcppParallel is installed. Otherwise compilation falls back
 to Rcpp.
 
-More threads may be faster but also have more overhead. Here are
+More threads may be faster unless they get tangled. Here are
 microbenchmark median times by number of threads for generating standard
 normal variables and simulating 1,000,000 Forward Paths over 100 time
 intervals:
@@ -438,24 +438,24 @@ intervals:
     Unit: milliseconds
                threads   stdnorm  ForwardPaths      total
     -----------------------------------------------------
-                     1  742.8735        497.8163    1240.6898
-                     2  422.2265        307.3954     729.6219
-                     3  396.3184        307.5473     703.8657
-                     4  257.9281        214.4442     472.3723
-                     5  260.6473        197.7865     458.4338
-                     6  248.4076        197.5342     445.9418
-                     7  246.5812        191.5214     438.1026
-                     8  231.4124        191.8745     423.2869
-                     9  232.0408        194.9968     427.0376
-                    10  235.8238        191.1864     427.0102
-                    11  216.9428        192.1811     409.1239
-                    12  211.6724        191.6413     403.3137
+                     1  724.6229        546.7116    1271.3345
+                     2  448.2832        357.6576     805.9408
+                     3  365.0015        357.9945     722.9960
+                     4  308.4029        264.5278     572.9307
+                     5  293.2846        248.5225     541.8071
+                     6  283.0512        250.4112     533.4624
+                     7  281.2210        243.9357     525.1567
+                     8  282.7553        243.3267     526.0820
+                     9  273.8079        242.7550     516.5629
+                    10  268.2730        245.1032     513.3762
+                    11  264.0314        243.5215     507.5529
+                    12  271.4610        243.4764     514.9374
 
-More is better, but a few is pretty good. You could set fewer threads
+More is better, but six is pretty good. You could set fewer threads
 using the RcppParallel commands:
 
      library(RcppParallel)
      defaultNumThreads()
-     setThreadOptions(numThreads=8)
+     setThreadOptions(numThreads=6)
 
 Potentially, the Rcpp functions could be imported into other packages.

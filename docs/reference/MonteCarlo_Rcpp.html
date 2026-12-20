@@ -394,29 +394,29 @@ by calling the Rcpp and RcppParallel functions from the console:</p>
 it takes over twice as long.  Most simulations will have more than 1,000 paths.
 So users get no choice.  RcppParallel functions are compiled if RcppParallel
 is installed. Otherwise compilation falls back to Rcpp.</p>
-<p>More threads may be faster but also have more overhead.  Here are microbenchmark
+<p>More threads may be faster unless they get tangled.  Here are microbenchmark
 median times by number of threads for generating standard normal variables and
 simulating 1,000,000 Forward Paths over 100 time intervals:</p>
 <p></p><div class="sourceCode"><pre><code><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>Unit<span class="sc">:</span> milliseconds</span>
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>           threads   stdnorm  ForwardPaths      total</span>
 <span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="sc">-----------------------------------------------------</span></span>
-<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>                 <span class="dv">1</span>  <span class="fl">742.8735</span>        <span class="fl">497.8163</span>    <span class="fl">1240.6898</span></span>
-<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>                 <span class="dv">2</span>  <span class="fl">422.2265</span>        <span class="fl">307.3954</span>     <span class="fl">729.6219</span></span>
-<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>                 <span class="dv">3</span>  <span class="fl">396.3184</span>        <span class="fl">307.5473</span>     <span class="fl">703.8657</span></span>
-<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>                 <span class="dv">4</span>  <span class="fl">257.9281</span>        <span class="fl">214.4442</span>     <span class="fl">472.3723</span></span>
-<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>                 <span class="dv">5</span>  <span class="fl">260.6473</span>        <span class="fl">197.7865</span>     <span class="fl">458.4338</span></span>
-<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>                 <span class="dv">6</span>  <span class="fl">248.4076</span>        <span class="fl">197.5342</span>     <span class="fl">445.9418</span></span>
-<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>                 <span class="dv">7</span>  <span class="fl">246.5812</span>        <span class="fl">191.5214</span>     <span class="fl">438.1026</span></span>
-<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>                 <span class="dv">8</span>  <span class="fl">231.4124</span>        <span class="fl">191.8745</span>     <span class="fl">423.2869</span></span>
-<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a>                 <span class="dv">9</span>  <span class="fl">232.0408</span>        <span class="fl">194.9968</span>     <span class="fl">427.0376</span></span>
-<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a>                <span class="dv">10</span>  <span class="fl">235.8238</span>        <span class="fl">191.1864</span>     <span class="fl">427.0102</span></span>
-<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a>                <span class="dv">11</span>  <span class="fl">216.9428</span>        <span class="fl">192.1811</span>     <span class="fl">409.1239</span></span>
-<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a>                <span class="dv">12</span>  <span class="fl">211.6724</span>        <span class="fl">191.6413</span>     <span class="fl">403.3137</span></span></code></pre><p></p></div>
-<p>More is better, but a few is pretty good.  You could set fewer threads using
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>                 <span class="dv">1</span>  <span class="fl">724.6229</span>        <span class="fl">546.7116</span>    <span class="fl">1271.3345</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>                 <span class="dv">2</span>  <span class="fl">448.2832</span>        <span class="fl">357.6576</span>     <span class="fl">805.9408</span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>                 <span class="dv">3</span>  <span class="fl">365.0015</span>        <span class="fl">357.9945</span>     <span class="fl">722.9960</span></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>                 <span class="dv">4</span>  <span class="fl">308.4029</span>        <span class="fl">264.5278</span>     <span class="fl">572.9307</span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>                 <span class="dv">5</span>  <span class="fl">293.2846</span>        <span class="fl">248.5225</span>     <span class="fl">541.8071</span></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>                 <span class="dv">6</span>  <span class="fl">283.0512</span>        <span class="fl">250.4112</span>     <span class="fl">533.4624</span></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>                 <span class="dv">7</span>  <span class="fl">281.2210</span>        <span class="fl">243.9357</span>     <span class="fl">525.1567</span></span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>                 <span class="dv">8</span>  <span class="fl">282.7553</span>        <span class="fl">243.3267</span>     <span class="fl">526.0820</span></span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a>                 <span class="dv">9</span>  <span class="fl">273.8079</span>        <span class="fl">242.7550</span>     <span class="fl">516.5629</span></span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a>                <span class="dv">10</span>  <span class="fl">268.2730</span>        <span class="fl">245.1032</span>     <span class="fl">513.3762</span></span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a>                <span class="dv">11</span>  <span class="fl">264.0314</span>        <span class="fl">243.5215</span>     <span class="fl">507.5529</span></span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a>                <span class="dv">12</span>  <span class="fl">271.4610</span>        <span class="fl">243.4764</span>     <span class="fl">514.9374</span></span></code></pre><p></p></div>
+<p>More is better, but six is pretty good.  You could set fewer threads using
 the RcppParallel commands:</p>
 <p></p><div class="sourceCode"><pre><code><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a> <span class="fu">library</span>(RcppParallel)</span>
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a> <span class="fu">defaultNumThreads</span>()</span>
-<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a> <span class="fu">setThreadOptions</span>(<span class="at">numThreads=</span><span class="dv">8</span>)</span></code></pre><p></p></div>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a> <span class="fu">setThreadOptions</span>(<span class="at">numThreads=</span><span class="dv">6</span>)</span></code></pre><p></p></div>
 <p>Potentially, the Rcpp functions could be imported into other packages.</p>
     </div>
 

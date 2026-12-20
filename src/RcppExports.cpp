@@ -471,7 +471,7 @@ BEGIN_RCPP
 END_RCPP
 }
 // RcppOUPFDOption
-NumericMatrix RcppOUPFDOption(NumericVector s, NumericVector x, NumericVector V, double r, double theta, int skip, double rho, double mu, double sigma);
+NumericMatrix RcppOUPFDOption(NumericVector s, NumericVector x, NumericVector V, double r, double theta, std::size_t skip, double rho, double mu, double sigma);
 RcppExport SEXP _GregsOUPR6_RcppOUPFDOption(SEXP sSEXP, SEXP xSEXP, SEXP VSEXP, SEXP rSEXP, SEXP thetaSEXP, SEXP skipSEXP, SEXP rhoSEXP, SEXP muSEXP, SEXP sigmaSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
@@ -481,7 +481,7 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< NumericVector >::type V(VSEXP);
     Rcpp::traits::input_parameter< double >::type r(rSEXP);
     Rcpp::traits::input_parameter< double >::type theta(thetaSEXP);
-    Rcpp::traits::input_parameter< int >::type skip(skipSEXP);
+    Rcpp::traits::input_parameter< std::size_t >::type skip(skipSEXP);
     Rcpp::traits::input_parameter< double >::type rho(rhoSEXP);
     Rcpp::traits::input_parameter< double >::type mu(muSEXP);
     Rcpp::traits::input_parameter< double >::type sigma(sigmaSEXP);
@@ -490,7 +490,7 @@ BEGIN_RCPP
 END_RCPP
 }
 // RcppOUPFDOptionEnvelope
-NumericVector RcppOUPFDOptionEnvelope(NumericVector s, NumericVector x, NumericVector V, double r, double theta, int skip, double rho, double mu, double sigma);
+NumericVector RcppOUPFDOptionEnvelope(NumericVector s, NumericVector x, NumericVector V, double r, double theta, std::size_t skip, double rho, double mu, double sigma);
 RcppExport SEXP _GregsOUPR6_RcppOUPFDOptionEnvelope(SEXP sSEXP, SEXP xSEXP, SEXP VSEXP, SEXP rSEXP, SEXP thetaSEXP, SEXP skipSEXP, SEXP rhoSEXP, SEXP muSEXP, SEXP sigmaSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
@@ -500,7 +500,7 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< NumericVector >::type V(VSEXP);
     Rcpp::traits::input_parameter< double >::type r(rSEXP);
     Rcpp::traits::input_parameter< double >::type theta(thetaSEXP);
-    Rcpp::traits::input_parameter< int >::type skip(skipSEXP);
+    Rcpp::traits::input_parameter< std::size_t >::type skip(skipSEXP);
     Rcpp::traits::input_parameter< double >::type rho(rhoSEXP);
     Rcpp::traits::input_parameter< double >::type mu(muSEXP);
     Rcpp::traits::input_parameter< double >::type sigma(sigmaSEXP);

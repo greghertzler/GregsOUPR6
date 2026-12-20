@@ -308,14 +308,14 @@ of 4.5 GHz.</p>
 <p></p><div class="sourceCode"><pre><code><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>Unit<span class="sc">:</span> milliseconds             R6      R6<span class="sc">+</span>           R6<span class="sc">+</span></span>
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>          <span class="cf">function</span>  single<span class="sc">-</span>thread     Rcpp  RcppParallel</span>
 <span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="sc">--------------------------------------------------------</span></span>
-<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>           Density        <span class="fl">225.656</span>   <span class="fl">7.2685</span>        <span class="fl">1.1125</span></span>
-<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>       Probability       <span class="fl">5412.144</span>  <span class="fl">11.6550</span>        <span class="fl">1.5818</span></span>
-<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>    DoubleIntegral       <span class="fl">6909.977</span>  <span class="fl">21.6572</span>        <span class="fl">2.6955</span></span>
-<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>            Option       <span class="fl">5187.448</span>  <span class="fl">24.1113</span>        <span class="fl">2.9611</span></span>
-<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>        Obligation        <span class="fl">347.682</span>   <span class="fl">3.9241</span>        <span class="fl">0.7776</span></span></code></pre><p></p></div>
-<p>R6+Rcpp calculates from 31.0 to 464.4 times faster than R6 single-thread.
-R6+RcppParallel calculates from 5.0 to 8.1 times faster than R6+Rcpp and
-from 202.8 to 3421.5 times faster than R6 single-thread.</p>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>           Density        <span class="fl">225.656</span>   <span class="fl">7.2363</span>        <span class="fl">1.8363</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>       Probability       <span class="fl">5412.144</span>   <span class="fl">6.8312</span>        <span class="fl">1.8014</span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>    DoubleIntegral       <span class="fl">6909.977</span>  <span class="fl">16.4649</span>        <span class="fl">3.0418</span></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>            Option       <span class="fl">5187.448</span>  <span class="fl">19.3761</span>        <span class="fl">3.5667</span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>        Obligation        <span class="fl">347.682</span>   <span class="fl">3.8062</span>        <span class="fl">1.6849</span></span></code></pre><p></p></div>
+<p>R6+Rcpp calculates from 31.2 to 792.3 times faster than R6 single-thread.
+R6+RcppParallel calculates from 2.3 to 5.4 times faster than R6+Rcpp and
+from 122.9 to 2271.7 times faster than R6 single-thread.</p>
 <p>For 40,000 Options, the Option Envelope requires 200 searches in the time
 direction and the Decision Threshold is a sequential search in the state
 direction with nested searches in the time direction.  There is no parallel
@@ -323,10 +323,10 @@ code for the Decision Threshold.  Below are the median times:</p>
 <p></p><div class="sourceCode"><pre><code><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>Unit<span class="sc">:</span> milliseconds             R6      R6<span class="sc">+</span>           R6<span class="sc">+</span></span>
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>          <span class="cf">function</span>  single<span class="sc">-</span>thread     Rcpp  RcppParallel</span>
 <span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="sc">--------------------------------------------------------</span></span>
-<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>    OptionEnvelope        <span class="fl">651.259</span>   <span class="fl">3.7036</span>        <span class="fl">0.7437</span></span>
-<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a> DecisionThreshold        <span class="fl">236.470</span>   <span class="fl">1.3693</span></span></code></pre><p></p></div>
-<p>R6+Rcpp calculates 174.5 and 172.7 times faster than R6 single-thread.
-R6+RcppParallel calculates 5.0 times faster than R6+Rcpp and 875.7 times
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>    OptionEnvelope        <span class="fl">651.259</span>   <span class="fl">4.8344</span>        <span class="fl">2.0509</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a> DecisionThreshold        <span class="fl">236.470</span>   <span class="fl">2.3560</span></span></code></pre><p></p></div>
+<p>R6+Rcpp calculates 134.7 and 100.4 times faster than R6 single-thread.
+R6+RcppParallel calculates 2.4 times faster than R6+Rcpp and 317.5 times
 faster than R6 single-thread.</p>
 <p>Passage Time calculations are expensive.  The mode, median and percentiles
 require searches over densities and probabilities.  The mean is a Gaussian
@@ -334,19 +334,19 @@ quadrature.  Below are the median times for 10,000 Passage Times:</p>
 <p></p><div class="sourceCode"><pre><code><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>Unit<span class="sc">:</span> milliseconds                    R6      R6<span class="sc">+</span>           R6<span class="sc">+</span></span>
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>                 <span class="cf">function</span>  single<span class="sc">-</span>thread     Rcpp  RcppParallel</span>
 <span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="sc">---------------------------------------------------------------</span></span>
-<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>PassageTimeModeMedianMean       <span class="fl">4576.543</span>  <span class="fl">22.3153</span>        <span class="fl">2.9293</span></span>
-<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>   PassageTimePercentiles       <span class="fl">4246.912</span>  <span class="fl">17.4183</span>        <span class="fl">2.3781</span></span>
-<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>       PassageTimeDensity       <span class="fl">2091.740</span>  <span class="fl">11.1987</span>        <span class="fl">1.6769</span></span>
-<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>   PassageTimeProbability       <span class="fl">3217.157</span>  <span class="fl">11.2643</span>        <span class="fl">1.5363</span></span></code></pre><p></p></div>
-<p>R6+Rcpp calculates from 186.8 to 285.6 times faster than R6 single-thread.
-R6+RcppParallel calculates from 6.7 to 7.6 times faster than R6+Rcpp and
-from 1247.4 to 2094.1 times faster than R6 single-thread.</p>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>PassageTimeModeMedianMean       <span class="fl">4576.543</span>  <span class="fl">16.7146</span>        <span class="fl">3.3106</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>   PassageTimePercentiles       <span class="fl">4246.912</span>   <span class="fl">9.6443</span>        <span class="fl">2.3701</span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>       PassageTimeDensity       <span class="fl">2091.740</span>   <span class="fl">8.7038</span>        <span class="fl">2.1361</span></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>   PassageTimeProbability       <span class="fl">3217.157</span>   <span class="fl">6.2449</span>        <span class="fl">1.8033</span></span></code></pre><p></p></div>
+<p>R6+Rcpp calculates from 240.3 to 515.2 times faster than R6 single-thread.
+R6+RcppParallel calculates from 3.5 to 5.0 times faster than R6+Rcpp and
+from 979.2 to 1791.9 times faster than R6 single-thread.</p>
 <p>After Rcpp versions of the functions were coded, all but DecisionThreshold
 were translated into RcppParallel versions.  RccpParallel uses Intel's
 Threading Building Blocks (TBB) on the CPU.  Unlike parallel processing on
-a GPU or accelerator, memory isn't copied and there is less overhead.  On
-trivially small problems, sequential versions calculate faster.  On large
-problems, parallel versions calculate several times faster.</p>
+a GPU or accelerator, there is less overhead.  On trivially small problems,
+sequential versions calculate faster.  On large problems, parallel versions
+calculate several times faster.</p>
 <p>RcppParallel is an optional package.  If it is installed, it will be used.
 Function RcppParallelInstalled() will enquire whether code is compiled with
 RcppParallel or has fallen back to Rcpp.</p>
@@ -364,12 +364,12 @@ median times for comparison with some of the previous results:</p>
 <p></p><div class="sourceCode"><pre><code><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>Unit<span class="sc">:</span> milliseconds           R6<span class="sc">+</span>        Console</span>
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>          <span class="cf">function</span>  RcppParallel   RcppParallel</span>
 <span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="sc">-----------------------------------------------</span></span>
-<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>           Density        <span class="fl">1.1125</span>         <span class="fl">0.9925</span></span>
-<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>       Probability        <span class="fl">1.5818</span>         <span class="fl">1.4358</span></span>
-<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>   Double Integral        <span class="fl">2.6955</span>         <span class="fl">2.5753</span></span>
-<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>            Option        <span class="fl">2.9611</span>         <span class="fl">2.8299</span></span>
-<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>        Obligation        <span class="fl">0.7776</span>         <span class="fl">0.5291</span></span></code></pre><p></p></div>
-<p>The extra times taken by the R6 object are fractions of a millisecond.
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>           Density        <span class="fl">1.8363</span>         <span class="fl">1.7949</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>       Probability        <span class="fl">1.8014</span>         <span class="fl">1.7912</span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>   Double Integral        <span class="fl">3.0418</span>         <span class="fl">2.9284</span></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>            Option        <span class="fl">3.5667</span>         <span class="fl">3.2833</span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>        Obligation        <span class="fl">1.6849</span>         <span class="fl">1.5267</span></span></code></pre><p></p></div>
+<p>The extra times taken by the R6 object are tenths of a millisecond.
 Although slower, the R6 object has advantages over the console. All inputs
 are optional and are coordinated across functions.  Enter an input once
 and calculate several outputs.  The R6 object is reactive.  In other words,
@@ -379,25 +379,26 @@ requested, but nothing is calculated twice.  The console stores outputs in
 the global environment, but there is no map of inputs to outputs.  Outputs
 can be stale.  Another advantage of the R6 object is predefined plots with
 Plotly. The same result can plotted different ways without recalculation.</p>
-<p>More threads are faster, but 12 seem to be enough.  Here are microbenchmark
+<p>More threads are faster, but 12 seem to be plenty.  Here are microbenchmark
 median times for calculating 40,000 Transition Probabilities, by the number
 of threads:</p>
 <p></p><div class="sourceCode"><pre><code><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>Unit<span class="sc">:</span> milliseconds</span>
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>           threads  Probability    threads  Probability</span>
 <span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="sc">-------------------------------------------------------</span></span>
-<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>                 <span class="dv">1</span>      <span class="fl">11.6022</span>          <span class="dv">7</span>       <span class="fl">2.5224</span></span>
-<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>                 <span class="dv">2</span>      <span class="fl">11.6015</span>          <span class="dv">8</span>       <span class="fl">2.7832</span></span>
-<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>                 <span class="dv">3</span>       <span class="fl">4.2567</span>          <span class="dv">9</span>       <span class="fl">2.4505</span></span>
-<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>                 <span class="dv">4</span>       <span class="fl">4.2533</span>         <span class="dv">10</span>       <span class="fl">2.4361</span></span>
-<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>                 <span class="dv">5</span>       <span class="fl">3.3214</span>         <span class="dv">11</span>       <span class="fl">2.3523</span></span>
-<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>                 <span class="dv">6</span>       <span class="fl">2.8246</span>         <span class="dv">12</span>       <span class="fl">2.2651</span></span></code></pre><p></p></div>
-<p>These times do not match up with previous times.  Those were done yesterday.
-Come back tomorrow and the times will be different again.  But the changes
-in times by thread number should be similar. If you need four threads for
-something else, you can use the RcppParallel commands:</p>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>                 <span class="dv">1</span>       <span class="fl">7.1151</span>          <span class="dv">7</span>       <span class="fl">1.7817</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>                 <span class="dv">2</span>       <span class="fl">7.0533</span>          <span class="dv">8</span>       <span class="fl">2.0067</span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>                 <span class="dv">3</span>       <span class="fl">2.6818</span>          <span class="dv">9</span>       <span class="fl">1.7791</span></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>                 <span class="dv">4</span>       <span class="fl">2.6592</span>         <span class="dv">10</span>       <span class="fl">1.7725</span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>                 <span class="dv">5</span>       <span class="fl">2.1799</span>         <span class="dv">11</span>       <span class="fl">1.7063</span></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>                 <span class="dv">6</span>       <span class="fl">1.9083</span>         <span class="dv">12</span>       <span class="fl">1.8014</span></span></code></pre><p></p></div>
+<p>The time for 12 threads is the previous RcppParallel time.  The time for
+1 thread is slightly slower than the previous Rcpp time.  And there is an anomaly
+for 8 threads which doesn't disappear with further testing.  The bottom line
+is: six threads are enough.  If you need six threads for something else, you
+can use the RcppParallel commands:</p>
 <p></p><div class="sourceCode"><pre><code><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a> <span class="fu">library</span>(RcppParallel)</span>
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a> <span class="fu">defaultNumThreads</span>()</span>
-<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a> <span class="fu">setThreadOptions</span>(<span class="at">numThreads=</span><span class="dv">8</span>)</span></code></pre><p></p></div>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a> <span class="fu">setThreadOptions</span>(<span class="at">numThreads=</span><span class="dv">6</span>)</span></code></pre><p></p></div>
 <p>Potentially, the Rcpp functions could be imported into other packages.</p>
     </div>
 

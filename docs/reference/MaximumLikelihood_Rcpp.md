@@ -178,10 +178,10 @@ First, maximum likelihood estimation was implemented in R6 as a
 single-threaded application. Then the R6 code was translated into Rcpp
 sequential code and, where possible, into RcppParallel code. The
 Nelder-Mead algorithm and the Likelihood Ratio Test are hopelessly
-sequential. The Log Likelihood and the Goodness of Fit test are amenable
-to parallel processing. Therefore, functions for maximum likelihood
-estimation use both sequential and parallel processing. The R6
-single-threaded code was archived.
+sequential. The Goodness of Fit test is amenable to parallel processing.
+Parallel routines were coded, but executed slower than the sequential
+versions. Therefore, the only function with parallel processing is the
+Log Likelihood. The R6 single-threaded code was archived.
 
 Below are microbenchmark median times for estimating the
 Ornstein-Uhlenbeck Process with 19,312 observations on an i7 CPU with 12
@@ -190,21 +190,42 @@ threads running at a maximum speed of 4.5 GHz.
     Unit: milliseconds             R6      R6+      R6+Rcpp+
               function  single-thread     Rcpp  RcppParallel
     --------------------------------------------------------
-              Estimate        3951.54  2386.59        144.35
+             Estimates        3951.54  2561.28       2273.58
 
 R6 single-thread takes almost 4 seconds. R6+Rcpp, with sequential
 processing for both the Nelder-Mead algorithm and the Log Likelihood
-function, calculates 1.6 times faster. R6+Rcpp+RcppParallel, with
-parallel processing of the Log Likelihood function, calculates
-calculates 16.5 times faster than R6+Rcpp and 27.4 times faster than R6
-single-thread. Times increase linearly with sample size. In another
-estimation, the median time for estimating with 59,256 observations was
-0.45198 seconds.
+function, calculates 1.5 times faster. R6+Rcpp+RcppParallel, with
+parallel processing of the Log Likelihood function, calculates 1.1 times
+faster than R6+Rcpp and 1.7 times faster than R6 single-thread.
 
 RccpParallel uses Intel's Threading Building Blocks (TBB) on the CPU.
-Unlike parallel processing on a GPU or accelerator, memory isn't copied
-and there is very little overhead. On small problems, both the parallel
-and sequential code calculate within a clock tick.
+Unlike parallel processing on a GPU or accelerator, there is less
+overhead. On small problems, both the parallel and sequential code
+calculate within a clock tick. On large problems parallel processing may
+be faster.
+
+Here are microbenchmark median times for the data set with 19,312
+observations by number of threads:
+
+    Unit: milliseconds
+               threads  Estimates  threads  Estimates
+    -------------------------------------------------
+                     1    3075.44        7    2131.54
+                     2    2642.89        8    2050.80
+                     3    2537.62        9    2251.44
+                     4    2259.63       10    2159.32
+                     5    2242.52       11    2247.47
+                     6    2413.20       12    2273.58
+
+With one thread, RcppParallel reverts to sequential processing, but is
+slower than Rcpp alone. There is little gain to RcppParallel for this
+problem.
+
+Estimation could be tweaked by using the RcppParallel commands:
+
+     library(RcppParallel)
+     defaultNumThreads()
+     setThreadOptions(numThreads=2)
 
 RcppParallel is an optional package. If it is installed, it will be
 used. Function RcppParallelInstalled() will enquire whether code is
@@ -230,30 +251,6 @@ Calling RcppOUPMLNelderMead() again, will start from where it left off
 with thetas and steps. This can be used to iterate over similar data
 sets without calling RcppOUPMLNMStart() each time.
 
-Calling functions directly from the console is slightly faster than
-calling them indirectly through R6 objects. Here are microbenchmark
-median times for the data set with 19,312 observations:
-
-    Unit: milliseconds       R6+Rcpp+  Console Rcpp+
-               function  RcppParallel   RcppParallel
-    ------------------------------------------------
-          LogLikelihood       0.56320        0.48475
-                NMStart       0.40560        0.11865
-             NelderMead     144.35000      143.42000
-          GoodnessOfFit       1.45590        1.19890
-    LikelihoodRatioTest       0.13540        0.00440
-
-The extra times taken by the R6 object are fractions of a millisecond.
-For a small time penalty, the R6 object is more convenient. All inputs
-are optional and are coordinated across functions. Enter an input once
-and calculate several outputs. The R6 object is reactive. In other
-words, it stores the inputs and outputs and maps inputs to outputs. If
-an input changes, dependent outputs are nullified and will be
-recalculated, as requested, but nothing is calculated twice. The console
-stores outputs in the global environment, but there is no map to inputs
-and outputs can be stale. Another advantage of the R6 object is
-pre-programmed plots with Plotly.
-
 Sequential calculations are reproducible, but parallel calculations are
 not. Two runs of the same problem will agree to about 12 significant
 digits, but disagree thereafter. For exact arithmetic, order doesn't
@@ -262,39 +259,5 @@ Likelihood is rounded to 15 digits as Log Likelihoods for each
 observation are added. Changing the order changes the rounding and may
 give slightly different answers. Intel's Threading Building Blocks (TBB)
 determines the order.
-
-Estimation uses a Nelder-Mead algorithm which calls a log likelihood
-function. The Nelder-Mead algorithm is hopelessly sequential. The log
-likelihood is is embarrassingly parallel. Here are microbenchmark median
-times for the data set with 19,312 observations:
-
-    Unit: milliseconds           Nelder-Mead
-               threads  nmstart   log likely      total
-    ---------------------------------------------------
-                     1   0.4203    1588.5964  1589.0617
-                     2   0.4744     851.8501   852.3245
-                     3   0.4626     856.4483   856.9109
-                     4   0.6665     590.3574   591.0239
-                     5   0.6576     603.7107   604.3683
-                     6   0.9718     586.3567   587.3285
-                     7   1.0130     548.3021   549.3151
-                     8   1.2138     611.0684   612.2822
-                     9   1.1134     612.3945   613.5079
-                    10   1.3902     625.8831   627.2733
-                    11   1.7917     717.5494   719.3411
-                    12   1.5899     756.6424   758.2323
-
-These times are longer than previous measurements. Maybe next time they
-will be shorter. But curious things happen. Parallel processing of
-nmstart should probably be converted back to sequential processing. The
-sequential Nelder-Mead algorithm calling the parallel log likelihood
-function takes less time and then more time as threads increase. The
-sweet spot is somewhere in the middle.
-
-Estimation could be tweaked by using the RcppParallel commands:
-
-     library(RcppParallel)
-     defaultNumThreads()
-     setThreadOptions(numThreads=6)
 
 Potentially, the Rcpp functions could be imported into other packages.

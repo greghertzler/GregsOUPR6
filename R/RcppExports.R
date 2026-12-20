@@ -189,15 +189,15 @@
 #'     Unit: milliseconds             R6      R6+           R6+
 #'               function  single-thread     Rcpp  RcppParallel
 #'     --------------------------------------------------------
-#'                Density        225.656   7.2685        1.1125
-#'            Probability       5412.144  11.6550        1.5818
-#'         DoubleIntegral       6909.977  21.6572        2.6955
-#'                 Option       5187.448  24.1113        2.9611
-#'             Obligation        347.682   3.9241        0.7776
+#'                Density        225.656   7.2363        1.8363
+#'            Probability       5412.144   6.8312        1.8014
+#'         DoubleIntegral       6909.977  16.4649        3.0418
+#'                 Option       5187.448  19.3761        3.5667
+#'             Obligation        347.682   3.8062        1.6849
 #'
-#' R6+Rcpp calculates from 31.0 to 464.4 times faster than R6 single-thread.
-#'  R6+RcppParallel calculates from 5.0 to 8.1 times faster than R6+Rcpp and
-#'  from 202.8 to 3421.5 times faster than R6 single-thread.
+#' R6+Rcpp calculates from 31.2 to 792.3 times faster than R6 single-thread.
+#'  R6+RcppParallel calculates from 2.3 to 5.4 times faster than R6+Rcpp and
+#'  from 122.9 to 2271.7 times faster than R6 single-thread.
 #'
 #' For 40,000 Options, the Option Envelope requires 200 searches in the time
 #'  direction and the Decision Threshold is a sequential search in the state
@@ -207,11 +207,11 @@
 #'     Unit: milliseconds             R6      R6+           R6+
 #'               function  single-thread     Rcpp  RcppParallel
 #'     --------------------------------------------------------
-#'         OptionEnvelope        651.259   3.7036        0.7437
-#'      DecisionThreshold        236.470   1.3693
+#'         OptionEnvelope        651.259   4.8344        2.0509
+#'      DecisionThreshold        236.470   2.3560
 #'
-#' R6+Rcpp calculates 174.5 and 172.7 times faster than R6 single-thread.
-#'  R6+RcppParallel calculates 5.0 times faster than R6+Rcpp and 875.7 times
+#' R6+Rcpp calculates 134.7 and 100.4 times faster than R6 single-thread.
+#'  R6+RcppParallel calculates 2.4 times faster than R6+Rcpp and 317.5 times
 #'  faster than R6 single-thread.
 #'
 #' Passage Time calculations are expensive.  The mode, median and percentiles
@@ -221,21 +221,21 @@
 #'     Unit: milliseconds                    R6      R6+           R6+
 #'                      function  single-thread     Rcpp  RcppParallel
 #'     ---------------------------------------------------------------
-#'     PassageTimeModeMedianMean       4576.543  22.3153        2.9293
-#'        PassageTimePercentiles       4246.912  17.4183        2.3781
-#'            PassageTimeDensity       2091.740  11.1987        1.6769
-#'        PassageTimeProbability       3217.157  11.2643        1.5363
+#'     PassageTimeModeMedianMean       4576.543  16.7146        3.3106
+#'        PassageTimePercentiles       4246.912   9.6443        2.3701
+#'            PassageTimeDensity       2091.740   8.7038        2.1361
+#'        PassageTimeProbability       3217.157   6.2449        1.8033
 #'
-#' R6+Rcpp calculates from 186.8 to 285.6 times faster than R6 single-thread.
-#'  R6+RcppParallel calculates from 6.7 to 7.6 times faster than R6+Rcpp and
-#'  from 1247.4 to 2094.1 times faster than R6 single-thread.
+#' R6+Rcpp calculates from 240.3 to 515.2 times faster than R6 single-thread.
+#'  R6+RcppParallel calculates from 3.5 to 5.0 times faster than R6+Rcpp and
+#'  from 979.2 to 1791.9 times faster than R6 single-thread.
 #'
 #' After Rcpp versions of the functions were coded, all but DecisionThreshold
 #'  were translated into RcppParallel versions.  RccpParallel uses Intel's
 #'  Threading Building Blocks (TBB) on the CPU.  Unlike parallel processing on
-#'  a GPU or accelerator, memory isn't copied and there is less overhead.  On
-#'  trivially small problems, sequential versions calculate faster.  On large
-#'  problems, parallel versions calculate several times faster.
+#'  a GPU or accelerator, there is less overhead.  On trivially small problems,
+#'  sequential versions calculate faster.  On large problems, parallel versions
+#'  calculate several times faster.
 #'
 #' RcppParallel is an optional package.  If it is installed, it will be used.
 #'  Function RcppParallelInstalled() will enquire whether code is compiled with
@@ -256,13 +256,13 @@
 #'     Unit: milliseconds           R6+        Console
 #'               function  RcppParallel   RcppParallel
 #'     -----------------------------------------------
-#'                Density        1.1125         0.9925
-#'            Probability        1.5818         1.4358
-#'        Double Integral        2.6955         2.5753
-#'                 Option        2.9611         2.8299
-#'             Obligation        0.7776         0.5291
+#'                Density        1.8363         1.7949
+#'            Probability        1.8014         1.7912
+#'        Double Integral        3.0418         2.9284
+#'                 Option        3.5667         3.2833
+#'             Obligation        1.6849         1.5267
 #'
-#' The extra times taken by the R6 object are fractions of a millisecond.
+#' The extra times taken by the R6 object are tenths of a millisecond.
 #'  Although slower, the R6 object has advantages over the console. All inputs
 #'  are optional and are coordinated across functions.  Enter an input once
 #'  and calculate several outputs.  The R6 object is reactive.  In other words,
@@ -273,28 +273,29 @@
 #'  can be stale.  Another advantage of the R6 object is predefined plots with
 #'  Plotly. The same result can plotted different ways without recalculation.
 #'
-#' More threads are faster, but 12 seem to be enough.  Here are microbenchmark
+#' More threads are faster, but 12 seem to be plenty.  Here are microbenchmark
 #'  median times for calculating 40,000 Transition Probabilities, by the number
 #'  of threads:
 #'
 #'     Unit: milliseconds
 #'                threads  Probability    threads  Probability
 #'     -------------------------------------------------------
-#'                      1      11.6022          7       2.5224
-#'                      2      11.6015          8       2.7832
-#'                      3       4.2567          9       2.4505
-#'                      4       4.2533         10       2.4361
-#'                      5       3.3214         11       2.3523
-#'                      6       2.8246         12       2.2651
+#'                      1       7.1151          7       1.7817
+#'                      2       7.0533          8       2.0067
+#'                      3       2.6818          9       1.7791
+#'                      4       2.6592         10       1.7725
+#'                      5       2.1799         11       1.7063
+#'                      6       1.9083         12       1.8014
 #'
-#' These times do not match up with previous times.  Those were done yesterday.
-#'  Come back tomorrow and the times will be different again.  But the changes
-#'  in times by thread number should be similar. If you need four threads for
-#'  something else, you can use the RcppParallel commands:
+#' The time for 12 threads is the previous RcppParallel time.  The time for
+#'  1 thread is slightly slower than the previous Rcpp time.  And there is an anomaly
+#'  for 8 threads which doesn't disappear with further testing.  The bottom line
+#'  is: six threads are enough.  If you need six threads for something else, you
+#'  can use the RcppParallel commands:
 #'
 #'      library(RcppParallel)
 #'      defaultNumThreads()
-#'      setThreadOptions(numThreads=8)
+#'      setThreadOptions(numThreads=6)
 #'
 #' Potentially, the Rcpp functions could be imported into other packages.
 #'
@@ -939,10 +940,10 @@ RcppOUPFDDecisionThreshold <- function(x, V, OOenv, phi) {
 #'  single-threaded application.  Then the R6 code was translated into
 #'  Rcpp sequential code and, where possible, into RcppParallel code.  The
 #'  Nelder-Mead algorithm and the Likelihood Ratio Test are hopelessly sequential.
-#'  The Log Likelihood and the Goodness of Fit test are amenable to parallel
-#'  processing.  Therefore, functions for maximum likelihood estimation use
-#'  both sequential and parallel processing.  The R6 single-threaded code was
-#'  archived.
+#'  The Goodness of Fit test is amenable to parallel processing.  Parallel
+#'  routines were coded, but executed slower than the sequential versions.
+#'  Therefore, the only function with parallel processing is the Log
+#'  Likelihood.  The R6 single-threaded code was archived.
 #'
 #' Below are microbenchmark median times for estimating the Ornstein-Uhlenbeck
 #'  Process with 19,312 observations on an i7 CPU with 12 threads running at a
@@ -951,20 +952,40 @@ RcppOUPFDDecisionThreshold <- function(x, V, OOenv, phi) {
 #'     Unit: milliseconds             R6      R6+      R6+Rcpp+
 #'               function  single-thread     Rcpp  RcppParallel
 #'     --------------------------------------------------------
-#'               Estimate        3951.54  2386.59        144.35
+#'              Estimates        3951.54  2561.28       2273.58
 #'
 #' R6 single-thread takes almost 4 seconds.  R6+Rcpp, with sequential processing
 #'  for both the Nelder-Mead algorithm and the Log Likelihood function, calculates
-#'  1.6 times faster.  R6+Rcpp+RcppParallel, with parallel processing of the
-#'  Log Likelihood function, calculates calculates 16.5 times faster than R6+Rcpp
-#'  and 27.4 times faster than R6 single-thread.  Times increase linearly with
-#'  sample size.  In another estimation, the median time for estimating with
-#'  59,256 observations was 0.45198 seconds.
+#'  1.5 times faster.  R6+Rcpp+RcppParallel, with parallel processing of the
+#'  Log Likelihood function, calculates 1.1 times faster than R6+Rcpp and 1.7 times
+#'  faster than R6 single-thread.
 #'
 #' RccpParallel uses Intel's Threading Building Blocks (TBB) on the CPU.  Unlike
-#'  parallel processing on a GPU or accelerator, memory isn't copied and there
-#'  is very little overhead.  On small problems, both the parallel and sequential
-#'  code calculate within a clock tick.
+#'  parallel processing on a GPU or accelerator, there is less overhead. On small
+#'  problems, both the parallel and sequential code calculate within a clock tick.
+#'  On large problems parallel processing may be faster.
+#'
+#' Here are microbenchmark median times for the data set with 19,312 observations
+#'  by number of threads:
+#'
+#'     Unit: milliseconds
+#'                threads  Estimates  threads  Estimates
+#'     -------------------------------------------------
+#'                      1    3075.44        7    2131.54
+#'                      2    2642.89        8    2050.80
+#'                      3    2537.62        9    2251.44
+#'                      4    2259.63       10    2159.32
+#'                      5    2242.52       11    2247.47
+#'                      6    2413.20       12    2273.58
+#'
+#' With one thread, RcppParallel reverts to sequential processing, but is slower
+#'  than Rcpp alone.  There is little gain to RcppParallel for this problem.
+#'
+#' Estimation could be tweaked by using the RcppParallel commands:
+#'
+#'      library(RcppParallel)
+#'      defaultNumThreads()
+#'      setThreadOptions(numThreads=2)
 #'
 #' RcppParallel is an optional package.  If it is installed, it will be used.
 #'  Function RcppParallelInstalled() will enquire whether code is compiled with
@@ -989,29 +1010,6 @@ RcppOUPFDDecisionThreshold <- function(x, V, OOenv, phi) {
 #'  be used to iterate over similar data sets without calling RcppOUPMLNMStart()
 #'  each time.
 #'
-#' Calling functions directly from the console is slightly faster than calling
-#'  them indirectly through R6 objects.  Here are microbenchmark median times for
-#'  the data set with 19,312 observations:
-#'
-#'     Unit: milliseconds       R6+Rcpp+  Console Rcpp+
-#'                function  RcppParallel   RcppParallel
-#'     ------------------------------------------------
-#'           LogLikelihood       0.56320        0.48475
-#'                 NMStart       0.40560        0.11865
-#'              NelderMead     144.35000      143.42000
-#'           GoodnessOfFit       1.45590        1.19890
-#'     LikelihoodRatioTest       0.13540        0.00440
-#'
-#' The extra times taken by the R6 object are fractions of a millisecond.  For a
-#'  small time penalty, the R6 object is more convenient.  All inputs are optional
-#'  and are coordinated across functions.  Enter an input once and calculate several
-#'  outputs.  The R6 object is reactive.  In other words, it stores the inputs and
-#'  outputs and maps inputs to outputs.  If an input changes, dependent outputs are
-#'  nullified and will be recalculated, as requested, but nothing is calculated twice.
-#'  The console stores outputs in the global environment, but there is no map to
-#'  inputs and outputs can be stale.  Another advantage of the R6 object is
-#'  pre-programmed plots with Plotly.
-#'
 #' Sequential calculations are reproducible, but parallel calculations are not.
 #'  Two runs of the same problem will agree to about 12 significant digits, but
 #'  disagree thereafter.  For exact arithmetic, order doesn't matter.  For
@@ -1019,39 +1017,6 @@ RcppOUPFDDecisionThreshold <- function(x, V, OOenv, phi) {
 #'  to 15 digits as Log Likelihoods for each observation are added.  Changing the
 #'  order changes the rounding and may give slightly different answers.  Intel's
 #'  Threading Building Blocks (TBB) determines the order.
-#'
-#' Estimation uses a Nelder-Mead algorithm which calls a log likelihood function.
-#'  The Nelder-Mead algorithm is hopelessly sequential.  The log likelihood is
-#'  is embarrassingly parallel.  Here are microbenchmark median times for the
-#'  data set with 19,312 observations:
-#'
-#'     Unit: milliseconds           Nelder-Mead
-#'                threads  nmstart   log likely      total
-#'     ---------------------------------------------------
-#'                      1   0.4203    1588.5964  1589.0617
-#'                      2   0.4744     851.8501   852.3245
-#'                      3   0.4626     856.4483   856.9109
-#'                      4   0.6665     590.3574   591.0239
-#'                      5   0.6576     603.7107   604.3683
-#'                      6   0.9718     586.3567   587.3285
-#'                      7   1.0130     548.3021   549.3151
-#'                      8   1.2138     611.0684   612.2822
-#'                      9   1.1134     612.3945   613.5079
-#'                     10   1.3902     625.8831   627.2733
-#'                     11   1.7917     717.5494   719.3411
-#'                     12   1.5899     756.6424   758.2323
-#'
-#' These times are longer than previous measurements.  Maybe next time they will
-#'  be shorter.  But curious things happen.  Parallel processing of nmstart should
-#'  probably be converted back to sequential processing.  The sequential Nelder-Mead
-#'  algorithm calling the parallel log likelihood function takes less time and then
-#'  more time as threads increase.  The sweet spot is somewhere in the middle.
-#'
-#' Estimation could be tweaked by using the RcppParallel commands:
-#'
-#'      library(RcppParallel)
-#'      defaultNumThreads()
-#'      setThreadOptions(numThreads=6)
 #'
 #' Potentially, the Rcpp functions could be imported into other packages.
 #'
@@ -1389,32 +1354,32 @@ RcppOUPMLLikelihoodRatioTest <- function(alpha, lnL, lnLr, m) {
 #'  So users get no choice.  RcppParallel functions are compiled if RcppParallel
 #'  is installed. Otherwise compilation falls back to Rcpp.
 #'
-#' More threads may be faster but also have more overhead.  Here are microbenchmark
+#' More threads may be faster unless they get tangled.  Here are microbenchmark
 #'  median times by number of threads for generating standard normal variables and
 #'  simulating 1,000,000 Forward Paths over 100 time intervals:
 #'
 #'     Unit: milliseconds
 #'                threads   stdnorm  ForwardPaths      total
 #'     -----------------------------------------------------
-#'                      1	742.8735	    497.8163	1240.6898
-#'                      2	422.2265	    307.3954	 729.6219
-#'                      3	396.3184	    307.5473	 703.8657
-#'                      4	257.9281	    214.4442	 472.3723
-#'                      5	260.6473	    197.7865	 458.4338
-#'                      6	248.4076	    197.5342	 445.9418
-#'                      7	246.5812	    191.5214	 438.1026
-#'                      8	231.4124	    191.8745	 423.2869
-#'                      9	232.0408	    194.9968	 427.0376
-#'                     10	235.8238	    191.1864	 427.0102
-#'                     11	216.9428	    192.1811	 409.1239
-#'                     12	211.6724	    191.6413	 403.3137
+#'                      1	724.6229	    546.7116	1271.3345
+#'                      2	448.2832	    357.6576	 805.9408
+#'                      3	365.0015	    357.9945	 722.9960
+#'                      4	308.4029	    264.5278	 572.9307
+#'                      5	293.2846	    248.5225	 541.8071
+#'                      6	283.0512	    250.4112	 533.4624
+#'                      7	281.2210	    243.9357	 525.1567
+#'                      8	282.7553	    243.3267	 526.0820
+#'                      9	273.8079	    242.7550	 516.5629
+#'                     10	268.2730	    245.1032	 513.3762
+#'                     11	264.0314	    243.5215	 507.5529
+#'                     12	271.4610	    243.4764	 514.9374
 #'
-#' More is better, but a few is pretty good.  You could set fewer threads using
+#' More is better, but six is pretty good.  You could set fewer threads using
 #'  the RcppParallel commands:
 #'
 #'      library(RcppParallel)
 #'      defaultNumThreads()
-#'      setThreadOptions(numThreads=8)
+#'      setThreadOptions(numThreads=6)
 #'
 #' Potentially, the Rcpp functions could be imported into other packages.
 #'
