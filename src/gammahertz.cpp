@@ -73,7 +73,7 @@ double GammaBigOneHalf(double x)
 
 double PoincaireExpansion(double a)
 {
-  Rcpp::NumericVector B2k(16);
+  std::vector<double> B2k(16);
   // absolute value of Bernoulli numbers (they alternate in sign)
   B2k[0] = 0.166666666666667;
   B2k[1] = 3.33333333333333E-02;

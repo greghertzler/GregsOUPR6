@@ -114,7 +114,7 @@ using namespace Rcpp;
 
 // Helpers (((((((((((((((((((((((((((((((((())))))))))))))))))))))))))))))))))
 
-void OptionA(int n, NumericMatrix& A, NumericVector g, NumericVector h2, double r, double theta, double ds, double dx)
+void OptionA(std::size_t n, NumericMatrix& A, NumericVector g, NumericVector h2, double r, double theta, double ds, double dx)
 {
   double dx2 = dx*dx;
   // first row has 3 entries
@@ -122,7 +122,7 @@ void OptionA(int n, NumericMatrix& A, NumericVector g, NumericVector h2, double 
   A(0,1) = -theta*(2*g[0]/dx-h2[0]/dx2);
   A(0,2) = 0.5*theta*(g[0]/dx-h2[0]/dx2);
   // middle rows are tridiagonal
-  for(int j = 1; j < n-1; j++)
+  for(std::size_t j = 1; j < n-1; j++)
   {
     A(j,j-1) = 0.5*theta*(g[j]/dx-h2[j]/dx2);
     A(j,j) = 1/ds+theta*r+theta*h2[j]/dx2;
@@ -134,44 +134,44 @@ void OptionA(int n, NumericMatrix& A, NumericVector g, NumericVector h2, double 
   A(n-1,n-1) = 1/ds+theta*r-0.5*theta*(3*g[n-1]/dx+h2[n-1]/dx2);
 }
 
-void OptionLU(int n, NumericMatrix& A)
+void OptionLU(std::size_t n, NumericMatrix& A)
 {
   // LU is in A with implicit 1 on diagonal of L
   // begin in second row and stop before last row is hit
-  for(int j = 0; j < n-3; j++)
+  for(std::size_t j = 0; j < n-3; j++)
   {
-    int i = j+1;
+    std::size_t i = j+1;
     A(i,j) /= A(j,j);
-    for(int k = j+1; k < j+3; k++) { A(i,k) -= A(i,j)*A(j,k); }
+    for(std::size_t k = j+1; k < j+3; k++) { A(i,k) -= A(i,j)*A(j,k); }
   }
   // last 2 rows done this way because last row has 3 entries
-  for(int j = n-3; j < n-1; j++)
+  for(std::size_t j = n-3; j < n-1; j++)
   {
-    for(int i = j+1; i < n; i++)
+    for(std::size_t i = j+1; i < n; i++)
     {
       A(i,j) /= A(j,j);
-      for(int k = j+1; k < n; k++) { A(i,k) -= A(i,j)*A(j,k); }
+      for(std::size_t k = j+1; k < n; k++) { A(i,k) -= A(i,j)*A(j,k); }
     }
   }
 }
 
-void Optionb(int i, int n, NumericVector& b, NumericMatrix c, NumericVector g, NumericVector h2, double r, double theta, double ds, double dx)
+void Optionb(std::size_t i, std::size_t n, NumericVector& b, NumericMatrix c, NumericVector g, NumericVector h2, double r, double theta, double ds, double dx)
 {
   // new b for each iteration
   double dx2 = dx*dx;
   b[0] = (1/ds-(1-theta)*r)*c(i-1,0)+0.5*(1-theta)*(g[0]*(-3*c(i-1,0)+4*c(i-1,1)-c(i-1,2))/dx+h2[0]*(c(i-1,0)-2*c(i-1,1)+c(i-1,2))/dx2);
-  for(int j = 1; j < n-1; j++) { b[j] = (1/ds-(1-theta)*r)*c(i-1,j)+0.5*(1-theta)*(g[j]*(-c(i-1,j-1)+c(i-1,j+1))/dx+h2[j]*(c(i-1,j-1)-2*c(i-1,j)+c(i-1,j+1))/dx2); }
+  for(std::size_t j = 1; j < n-1; j++) { b[j] = (1/ds-(1-theta)*r)*c(i-1,j)+0.5*(1-theta)*(g[j]*(-c(i-1,j-1)+c(i-1,j+1))/dx+h2[j]*(c(i-1,j-1)-2*c(i-1,j)+c(i-1,j+1))/dx2); }
   b[n-1] = (1/ds-(1-theta)*r)*c(i-1,n-1)+0.5*(1-theta)*(g[n-1]*(c(i-1,n-3)-4*c(i-1,n-2)+3*c(i-1,n-1))/dx+h2[n-1]*(c(i-1,n-3)-2*c(i-1,n-2)+c(i-1,n-1))/dx2);
 }
 
-void OptionSolve(int i, int n, NumericMatrix A, NumericVector& b, NumericMatrix& c)
+void OptionSolve(std::size_t i, std::size_t n, NumericMatrix A, NumericVector& b, NumericMatrix& c)
 {
   // forward substitution to find q as solution of Lq=b
-  for(int j = 1; j < n-1; j++) { b[j] -= A(j,j-1)*b[j-1]; }
+  for(std::size_t j = 1; j < n-1; j++) { b[j] -= A(j,j-1)*b[j-1]; }
   b[n-1] = b[n-1]-A(n-1,n-3)*b[n-3]-A(n-1,n-2)*b[n-2];
   // backward substitution to find c as solution of Uc=q
   c(i,n-1) = b[n-1]/A(n-1,n-1);
-  for(int j = n-2; j > 0; j--) { c(i,j) = (b[j]-A(j,j+1)*c(i,j+1))/A(j,j); }
+  for(std::size_t j = n-2; j > 0; j--) { c(i,j) = (b[j]-A(j,j+1)*c(i,j+1))/A(j,j); }
   c(i,0) = (b[0]-A(0,1)*c(i,1)-A(0,2)*c(i,2))/A(0,0);
 }
 
@@ -210,9 +210,9 @@ double Lagrange7Point(NumericVector OO, NumericVector x, double xx)
 // [[Rcpp::export]]
 NumericVector RcppOUPFDDrift(NumericVector x, double rho, double mu)
 {
-  int n = x.size();
+  std::size_t n = x.size();
   NumericVector g(n);
-  for(int j = 0; j < n; j++) { g[j] = -rho*(x[j]-mu); }
+  for(std::size_t j = 0; j < n; j++) { g[j] = -rho*(x[j]-mu); }
 
   return g;
 }
@@ -226,9 +226,9 @@ NumericVector RcppOUPFDDrift(NumericVector x, double rho, double mu)
 // [[Rcpp::export]]
 NumericVector RcppOUPFDDiffusion(NumericVector x, double sigma)
 {
-  int n = x.size();
+  std::size_t n = x.size();
   NumericVector h2(n);
-  for(int j = 0; j < n; j++) { h2[j] = sigma*sigma; }
+  for(std::size_t j = 0; j < n; j++) { h2[j] = sigma*sigma; }
 
   return h2;
 }
@@ -243,9 +243,9 @@ NumericVector RcppOUPFDDiffusion(NumericVector x, double sigma)
 // [[Rcpp::export]]
 NumericVector RcppOUPFDTerminalValue_Linear(NumericVector x, double xo, double vs)
 {
-  int n = x.size();
+  std::size_t n = x.size();
   NumericVector V(n);
-  for(int j = 0; j < n; j++) { V[j] = vs*(x[j]-xo); }
+  for(std::size_t j = 0; j < n; j++) { V[j] = vs*(x[j]-xo); }
 
   return V;
 }
@@ -261,10 +261,10 @@ NumericVector RcppOUPFDTerminalValue_Linear(NumericVector x, double xo, double v
 // [[Rcpp::export]]
 NumericVector RcppOUPFDTerminalValue_Degenerate(NumericVector x, double xo, double Vmax, double Vmin)
 {
-  int n = x.size();
+  std::size_t n = x.size();
   double dx = (x[n-1]-x[0])/(n-1);
   NumericVector V(n);
-  for(int j = 0; j < n; j++)
+  for(std::size_t j = 0; j < n; j++)
   {
     if(x[j] >= xo-0.5*dx && x[j] < xo+0.5*dx) { V[j] = Vmax; }
     else { V[j] = Vmin; }
@@ -284,11 +284,11 @@ NumericVector RcppOUPFDTerminalValue_Degenerate(NumericVector x, double xo, doub
 // [[Rcpp::export]]
 NumericVector RcppOUPFDTerminalValue_Stepped(NumericVector x, double xo, double vs, double Vmax, double Vmin)
 {
-  int n = x.size();
+  std::size_t n = x.size();
   NumericVector V(n);
   if(vs > 0)
   {
-    for(int j = 0; j < n; j++)
+    for(std::size_t j = 0; j < n; j++)
     {
       if(x[j] < xo) { V[j] = Vmin; }
       else if(x[j] == xo) { V[j] = 0.5*(Vmax+Vmin); }
@@ -297,7 +297,7 @@ NumericVector RcppOUPFDTerminalValue_Stepped(NumericVector x, double xo, double 
   }
   else
   {
-    for(int j = 0; j < n; j++)
+    for(std::size_t j = 0; j < n; j++)
     {
       if(x[j] < xo) { V[j] = Vmax; }
       else if(x[j] == xo) { V[j] = 0.5*(Vmax+Vmin); }
@@ -319,9 +319,9 @@ NumericVector RcppOUPFDTerminalValue_Stepped(NumericVector x, double xo, double 
 // [[Rcpp::export]]
 NumericVector RcppOUPFDTerminalValue_Kinked(NumericVector x, double xo, double vs, double Vmax, double Vmin)
 {
-  int n = x.size();
+  std::size_t n = x.size();
   NumericVector V(n);
-  for(int j = 0; j < n; j++)
+  for(std::size_t j = 0; j < n; j++)
   {
     V[j] = vs*(x[j]-xo);
     if(V[j] > Vmax) { V[j] = Vmax; }
@@ -343,10 +343,10 @@ NumericVector RcppOUPFDTerminalValue_Kinked(NumericVector x, double xo, double v
 // [[Rcpp::export]]
 NumericVector RcppOUPFDTerminalValue_Butterfly(NumericVector x, double xo, double xm, double vs, double Vmax, double Vmin)
 {
-  int n = x.size();
+  std::size_t n = x.size();
   double slope = std::abs(vs);
   NumericVector V(n);
-  for(int j = 0; j < n; j++)
+  for(std::size_t j = 0; j < n; j++)
   {
     double left = -slope*(x[j]-xo);
     double right = slope*(x[j]-xm);
@@ -370,9 +370,9 @@ NumericVector RcppOUPFDTerminalValue_Butterfly(NumericVector x, double xo, doubl
 // [[Rcpp::export]]
 NumericVector RcppOUPFDTerminalValue_Mitscherlich(NumericVector x, double xo, double vr, double Vmax, double Vmin)
 {
-  int n = x.size();
+  std::size_t n = x.size();
   NumericVector V(n);
-  for(int j = 0; j < n; j++)
+  for(std::size_t j = 0; j < n; j++)
   {
     if(vr*(x[j]-xo) > 0) { V[j] = Vmin+(Vmax-Vmin)*(1-std::exp(-vr*(x[j]-xo))); }
     else { V[j] = Vmin; }
@@ -392,15 +392,15 @@ NumericVector RcppOUPFDTerminalValue_Mitscherlich(NumericVector x, double xo, do
 // [[Rcpp::export]]
 NumericVector RcppOUPFDTerminalValue_Gompertz(NumericVector x, double xi, double vr, double Vmax, double Vmin)
 {
-  int n = x.size();
+  std::size_t n = x.size();
   NumericVector V(n);
   if(vr > 0)
   {
-    for(int j = 0; j < n; j++) { V[j] = Vmin+(Vmax-Vmin)*std::exp(-std::exp(-vr*(x[j]-xi))); }
+    for(std::size_t j = 0; j < n; j++) { V[j] = Vmin+(Vmax-Vmin)*std::exp(-std::exp(-vr*(x[j]-xi))); }
   }
   else
   {
-    for(int j = 0; j < n; j++) { V[j] = Vmax-(Vmax-Vmin)*std::exp(-std::exp(vr*(x[j]-xi))); }
+    for(std::size_t j = 0; j < n; j++) { V[j] = Vmax-(Vmax-Vmin)*std::exp(-std::exp(vr*(x[j]-xi))); }
   }
   return V;
 }
@@ -417,15 +417,15 @@ NumericVector RcppOUPFDTerminalValue_Gompertz(NumericVector x, double xi, double
 // [[Rcpp::export]]
 NumericVector RcppOUPFDTerminalValue_Logistic(NumericVector x, double xi, double vr, double Vmax, double Vmin)
 {
-  int n = x.size();
+  std::size_t n = x.size();
   NumericVector V(n);
   if(vr > 0)
   {
-    for(int j = 0; j < n; j++) { V[j] = Vmin+(Vmax-Vmin)/(1+std::exp(-vr*(x[j]-xi))); }
+    for(std::size_t j = 0; j < n; j++) { V[j] = Vmin+(Vmax-Vmin)/(1+std::exp(-vr*(x[j]-xi))); }
   }
   else
   {
-    for(int j = 0; j < n; j++) { V[j] = Vmax-(Vmax-Vmin)/(1+std::exp(vr*(x[j]-xi))); }
+    for(std::size_t j = 0; j < n; j++) { V[j] = Vmax-(Vmax-Vmin)/(1+std::exp(vr*(x[j]-xi))); }
   }
   return V;
 }
@@ -443,17 +443,17 @@ NumericVector RcppOUPFDTerminalValue_Logistic(NumericVector x, double xi, double
 // [[Rcpp::export]]
 NumericVector RcppOUPFDTerminalValue_Transcendental(NumericVector x, double xo, double xi, double xm, double Vmax, double Vmin)
 {
-  int n = x.size();
+  std::size_t n = x.size();
   NumericVector V(n);
   if(std::abs(xm-xi) < 0.0000000001 || Vmax-Vmin < 0.0000000001 || (xm-xi)*(xi-xo) < 0)
   {
-    for(int j = 0; j < n; j++) { V[j] = Vmin; }
+    for(std::size_t j = 0; j < n; j++) { V[j] = Vmin; }
   }
   else
   {
     double b = ((xm-xo)/(xm-xi))*((xm-xo)/(xm-xi));
     double c = (xm-xo)/((xm-xi)*(xm-xi));
-    for(int j = 0; j < n; j++)
+    for(std::size_t j = 0; j < n; j++)
     {
       if((x[j]-xo)*(xm-xo) > 0)
       {
@@ -479,17 +479,17 @@ NumericVector RcppOUPFDTerminalValue_Transcendental(NumericVector x, double xo, 
 // [[Rcpp::export]]
 NumericVector RcppOUPFDTerminalValue_YieldIndex(NumericVector x, double xo, double xi, double xm, double Vmax, double Vmin)
 {
-  int n = x.size();
+  std::size_t n = x.size();
   NumericVector V(n);
   if(std::abs(xm-xi) < 0.0000000001 || Vmax-Vmin < 0.0000000001 || (xm-xi)*(xi-xo) < 0)
   {
-    for(int j = 0; j < n; j++) { V[j] = Vmax; }
+    for(std::size_t j = 0; j < n; j++) { V[j] = Vmax; }
   }
   else
   {
     double b = ((xm-xo)/(xm-xi))*((xm-xo)/(xm-xi));
     double c = (xm-xo)/((xm-xi)*(xm-xi));
-    for(int j = 0; j < n; j++)
+    for(std::size_t j = 0; j < n; j++)
     {
       if((x[j]-xo)*(xm-xo) > 0)
       {
@@ -517,17 +517,17 @@ NumericVector RcppOUPFDTerminalValue_YieldIndex(NumericVector x, double xo, doub
 //' @return c(m,n) <- RcppOUPFDOption()
 //' @export
 // [[Rcpp::export]]
-NumericMatrix RcppOUPFDOption(NumericVector s, NumericVector x, NumericVector V, double r, double theta, int skip, double rho, double mu, double sigma)
+NumericMatrix RcppOUPFDOption(NumericVector s, NumericVector x, NumericVector V, double r, double theta, std::size_t skip, double rho, double mu, double sigma)
 {
-  int m = s.size();
-  int n = x.size();
+  std::size_t m = s.size();
+  std::size_t n = x.size();
   NumericMatrix A(n,n);
   NumericMatrix c(m,n);
   NumericMatrix cskip(skip,n);
   NumericVector b(n);
   NumericVector g(n);
   NumericVector h2(n);
-  for(int j = 0; j < n; j++)
+  for(std::size_t j = 0; j < n; j++)
   {
     c(0,j) = V[j];
     g[j] = -rho*(x[j]-mu);
@@ -538,10 +538,10 @@ NumericMatrix RcppOUPFDOption(NumericVector s, NumericVector x, NumericVector V,
   double dx = std::abs(x[n-1]-x[0])/(n-1);
   OptionA(n,A,g,h2,r,theta,dsskip,dx);
   OptionLU(n,A);
-  for(int i = 1; i < m; i++)
+  for(std::size_t i = 1; i < m; i++)
   {
     Optionb(i,n,b,c,g,h2,r,theta,dsskip,dx);
-    for(int iskip = 1; iskip < skip; iskip++)
+    for(std::size_t iskip = 1; iskip < skip; iskip++)
     {
       OptionSolve(iskip,n,A,b,cskip);
       Optionb(iskip+1,n,b,cskip,g,h2,r,theta,dsskip,dx);
@@ -567,11 +567,11 @@ NumericMatrix RcppOUPFDOption(NumericVector s, NumericVector x, NumericVector V,
 //' @return env(2,n) <- RcppOUPFDOptionEnvelope()
 //' @export
 // [[Rcpp::export]]
-NumericVector RcppOUPFDOptionEnvelope(NumericVector s, NumericVector x, NumericVector V, double r, double theta, int skip, double rho, double mu, double sigma)
+NumericVector RcppOUPFDOptionEnvelope(NumericVector s, NumericVector x, NumericVector V, double r, double theta, std::size_t skip, double rho, double mu, double sigma)
 {
-  int m = s.size();
-  int n = x.size();
-  int mskip = 500*skip+1;
+  std::size_t m = s.size();
+  std::size_t n = x.size();
+  std::size_t mskip = 500*skip+1;
   NumericMatrix A(n,n);
   NumericMatrix cskip(mskip,n);
   NumericVector b(n);
@@ -580,7 +580,7 @@ NumericVector RcppOUPFDOptionEnvelope(NumericVector s, NumericVector x, NumericV
   NumericMatrix env(2,n);
   LogicalVector up(n);
   bool hit = true;
-  for(int j = 0; j < n; j++)
+  for(std::size_t j = 0; j < n; j++)
   {
     cskip(0,j) = V[j];
     env(0,j) = V[j];
@@ -594,13 +594,13 @@ NumericVector RcppOUPFDOptionEnvelope(NumericVector s, NumericVector x, NumericV
   double dx = std::abs(x[n-1]-x[0])/(n-1);
   OptionA(n,A,g,h2,r,theta,dsskip,dx);
   OptionLU(n,A);
-  int i;
+  std::size_t i;
   for(i = 1; i < mskip && hit; i++)
   {
     Optionb(i,n,b,cskip,g,h2,r,theta,dsskip,dx);
     OptionSolve(i,n,A,b,cskip);
     hit = false;
-    for(int j = 0; j < n; j++)
+    for(std::size_t j = 0; j < n; j++)
     {
       if(cskip(i,j) > cskip(i-1,j))
       {
@@ -642,7 +642,7 @@ NumericVector RcppOUPFDOptionEnvelope(NumericVector s, NumericVector x, NumericV
 // [[Rcpp::export]]
 NumericVector RcppOUPFDDecisionThreshold(NumericVector x, NumericVector V, NumericVector OOenv, double phi)
 {
-  int n = x.size();
+  std::size_t n = x.size();
   NumericVector OO(7);
   NumericVector dec(2);
   double dx = std::abs(x[n-1]-x[0])/(n-1);
@@ -654,7 +654,7 @@ NumericVector RcppOUPFDDecisionThreshold(NumericVector x, NumericVector V, Numer
     dec[0] = x[n-1];
     dec[1] = OOenv[n-1];
     // moving right, find last point where envelope exceeds terminal value
-    for(int j = 6; j < n-1 && hit == false; j++)
+    for(std::size_t j = 6; j < n-1 && hit == false; j++)
     {
       if(OOenv[j] > V[j] && OOenv[j+1] <= V[j+1])
       {
@@ -663,7 +663,7 @@ NumericVector RcppOUPFDDecisionThreshold(NumericVector x, NumericVector V, Numer
         bool doublehit = false;
         double xx = x[j];
         double thisdiff = OOenv[j]-V[j];
-        for(int k = 0; k < 200 && doublehit == false; k++)
+        for(std::size_t k = 0; k < 200 && doublehit == false; k++)
         {
           xx += dxx;
           double OO = Lagrange7Point(OOenv[seq(j-6,j)],x[seq(j-6,j)],xx);
@@ -688,7 +688,7 @@ NumericVector RcppOUPFDDecisionThreshold(NumericVector x, NumericVector V, Numer
     dec[0] = x[0];
     dec[1] = OOenv[0];
     // moving left, find last point where envelope exceeds terminal value
-    for(int j = n-7; j > 0 && hit == false; j--)
+    for(std::size_t j = n-7; j > 0 && hit == false; j--)
     {
       if(OOenv[j] > V[j] && OOenv[j-1] <= V[j-1])
       {
@@ -697,7 +697,7 @@ NumericVector RcppOUPFDDecisionThreshold(NumericVector x, NumericVector V, Numer
         bool doublehit = false;
         double xx = x[j];
         double thisdiff = OOenv[j]-V[j];
-        for(int k = 0; k < 200 && doublehit == false; k++)
+        for(std::size_t k = 0; k < 200 && doublehit == false; k++)
         {
           xx -= dxx;
           double OO = Lagrange7Point(OOenv[seq(j,j+6)],x[seq(j,j+6)],xx);

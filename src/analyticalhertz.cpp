@@ -198,15 +198,15 @@ using namespace RcppParallel;
 //'     Unit: milliseconds             R6      R6+           R6+
 //'               function  single-thread     Rcpp  RcppParallel
 //'     --------------------------------------------------------
-//'                Density        225.656   7.2685        1.1125
-//'            Probability       5412.144  11.6550        1.5818
-//'         DoubleIntegral       6909.977  21.6572        2.6955
-//'                 Option       5187.448  24.1113        2.9611
-//'             Obligation        347.682   3.9241        0.7776
+//'                Density        225.656   7.2363        1.8363
+//'            Probability       5412.144   6.8312        1.8014
+//'         DoubleIntegral       6909.977  16.4649        3.0418
+//'                 Option       5187.448  19.3761        3.5667
+//'             Obligation        347.682   3.8062        1.6849
 //'
-//' R6+Rcpp calculates from 31.0 to 464.4 times faster than R6 single-thread.
-//'  R6+RcppParallel calculates from 5.0 to 8.1 times faster than R6+Rcpp and
-//'  from 202.8 to 3421.5 times faster than R6 single-thread.
+//' R6+Rcpp calculates from 31.2 to 792.3 times faster than R6 single-thread.
+//'  R6+RcppParallel calculates from 2.3 to 5.4 times faster than R6+Rcpp and
+//'  from 122.9 to 2271.7 times faster than R6 single-thread.
 //'
 //' For 40,000 Options, the Option Envelope requires 200 searches in the time
 //'  direction and the Decision Threshold is a sequential search in the state
@@ -216,11 +216,11 @@ using namespace RcppParallel;
 //'     Unit: milliseconds             R6      R6+           R6+
 //'               function  single-thread     Rcpp  RcppParallel
 //'     --------------------------------------------------------
-//'         OptionEnvelope        651.259   3.7036        0.7437
-//'      DecisionThreshold        236.470   1.3693
+//'         OptionEnvelope        651.259   4.8344        2.0509
+//'      DecisionThreshold        236.470   2.3560
 //'
-//' R6+Rcpp calculates 174.5 and 172.7 times faster than R6 single-thread.
-//'  R6+RcppParallel calculates 5.0 times faster than R6+Rcpp and 875.7 times
+//' R6+Rcpp calculates 134.7 and 100.4 times faster than R6 single-thread.
+//'  R6+RcppParallel calculates 2.4 times faster than R6+Rcpp and 317.5 times
 //'  faster than R6 single-thread.
 //'
 //' Passage Time calculations are expensive.  The mode, median and percentiles
@@ -230,21 +230,21 @@ using namespace RcppParallel;
 //'     Unit: milliseconds                    R6      R6+           R6+
 //'                      function  single-thread     Rcpp  RcppParallel
 //'     ---------------------------------------------------------------
-//'     PassageTimeModeMedianMean       4576.543  22.3153        2.9293
-//'        PassageTimePercentiles       4246.912  17.4183        2.3781
-//'            PassageTimeDensity       2091.740  11.1987        1.6769
-//'        PassageTimeProbability       3217.157  11.2643        1.5363
+//'     PassageTimeModeMedianMean       4576.543  16.7146        3.3106
+//'        PassageTimePercentiles       4246.912   9.6443        2.3701
+//'            PassageTimeDensity       2091.740   8.7038        2.1361
+//'        PassageTimeProbability       3217.157   6.2449        1.8033
 //'
-//' R6+Rcpp calculates from 186.8 to 285.6 times faster than R6 single-thread.
-//'  R6+RcppParallel calculates from 6.7 to 7.6 times faster than R6+Rcpp and
-//'  from 1247.4 to 2094.1 times faster than R6 single-thread.
+//' R6+Rcpp calculates from 240.3 to 515.2 times faster than R6 single-thread.
+//'  R6+RcppParallel calculates from 3.5 to 5.0 times faster than R6+Rcpp and
+//'  from 979.2 to 1791.9 times faster than R6 single-thread.
 //'
 //' After Rcpp versions of the functions were coded, all but DecisionThreshold
 //'  were translated into RcppParallel versions.  RccpParallel uses Intel's
 //'  Threading Building Blocks (TBB) on the CPU.  Unlike parallel processing on
-//'  a GPU or accelerator, memory isn't copied and there is less overhead.  On
-//'  trivially small problems, sequential versions calculate faster.  On large
-//'  problems, parallel versions calculate several times faster.
+//'  a GPU or accelerator, there is less overhead.  On trivially small problems,
+//'  sequential versions calculate faster.  On large problems, parallel versions
+//'  calculate several times faster.
 //'
 //' RcppParallel is an optional package.  If it is installed, it will be used.
 //'  Function RcppParallelInstalled() will enquire whether code is compiled with
@@ -265,13 +265,13 @@ using namespace RcppParallel;
 //'     Unit: milliseconds           R6+        Console
 //'               function  RcppParallel   RcppParallel
 //'     -----------------------------------------------
-//'                Density        1.1125         0.9925
-//'            Probability        1.5818         1.4358
-//'        Double Integral        2.6955         2.5753
-//'                 Option        2.9611         2.8299
-//'             Obligation        0.7776         0.5291
+//'                Density        1.8363         1.7949
+//'            Probability        1.8014         1.7912
+//'        Double Integral        3.0418         2.9284
+//'                 Option        3.5667         3.2833
+//'             Obligation        1.6849         1.5267
 //'
-//' The extra times taken by the R6 object are fractions of a millisecond.
+//' The extra times taken by the R6 object are tenths of a millisecond.
 //'  Although slower, the R6 object has advantages over the console. All inputs
 //'  are optional and are coordinated across functions.  Enter an input once
 //'  and calculate several outputs.  The R6 object is reactive.  In other words,
@@ -282,28 +282,29 @@ using namespace RcppParallel;
 //'  can be stale.  Another advantage of the R6 object is predefined plots with
 //'  Plotly. The same result can plotted different ways without recalculation.
 //'
-//' More threads are faster, but 12 seem to be enough.  Here are microbenchmark
+//' More threads are faster, but 12 seem to be plenty.  Here are microbenchmark
 //'  median times for calculating 40,000 Transition Probabilities, by the number
 //'  of threads:
 //'
 //'     Unit: milliseconds
 //'                threads  Probability    threads  Probability
 //'     -------------------------------------------------------
-//'                      1      11.6022          7       2.5224
-//'                      2      11.6015          8       2.7832
-//'                      3       4.2567          9       2.4505
-//'                      4       4.2533         10       2.4361
-//'                      5       3.3214         11       2.3523
-//'                      6       2.8246         12       2.2651
+//'                      1       7.1151          7       1.7817
+//'                      2       7.0533          8       2.0067
+//'                      3       2.6818          9       1.7791
+//'                      4       2.6592         10       1.7725
+//'                      5       2.1799         11       1.7063
+//'                      6       1.9083         12       1.8014
 //'
-//' These times do not match up with previous times.  Those were done yesterday.
-//'  Come back tomorrow and the times will be different again.  But the changes
-//'  in times by thread number should be similar. If you need four threads for
-//'  something else, you can use the RcppParallel commands:
+//' The time for 12 threads is the previous RcppParallel time.  The time for
+//'  1 thread is slightly slower than the previous Rcpp time.  And there is an anomaly
+//'  for 8 threads which doesn't disappear with further testing.  The bottom line
+//'  is: six threads are enough.  If you need six threads for something else, you
+//'  can use the RcppParallel commands:
 //'
 //'      library(RcppParallel)
 //'      defaultNumThreads()
-//'      setThreadOptions(numThreads=8)
+//'      setThreadOptions(numThreads=6)
 //'
 //' Potentially, the Rcpp functions could be imported into other packages.
 //'
@@ -691,7 +692,7 @@ double OUPPassageTimeProbability(double s, double x, double t, double k, double 
 double OUPPassageTimeProbabilityInf(double x, double k, double omega, double rho, double mu, double sigma)
 {
   double PInf = 0.0;
-  if(k < std::numeric_limits<double>::infinity() || k > -std::numeric_limits<double>::infinity())
+  if(k < std::numeric_limits<double>::infinity() && k > -std::numeric_limits<double>::infinity())
   {
     if(omega == 1) { PInf = 1.0; }
     else if(k == mu) { PInf = 0.5*(1+omega); }
@@ -773,9 +774,8 @@ std::vector<double> OUPOptionMaxMin(double x, double y, double rho, double mu, d
     Optn[1] = OUPOption(-ts[1],x,0,y,rho,mu,sigma,dy,r,phi,b,c);
     Optn[3] = OUPOption(-ts[3],x,0,y,rho,mu,sigma,dy,r,phi,b,c);
     Optn[4] = OUPOption(-ts[4],x,0,y,rho,mu,sigma,dy,r,phi,b,c);
-    // Rcout << ts[0] << "," << Optn[0] << ", " << ts[1] << "," << Optn[1] << ", " << ts[2] << "," << Optn[2] << ", " << ts[3] << "," << Optn[3] << ", " << ts[4] << "," << Optn[4] << std::endl;
     std::size_t m = 0;
-    for(std::size_t i = 1; i < 5; i++)
+    for(std::size_t i = 1; i < 5; ++i)
     {
       if(maxmin*(Optn[i]-Optn[m]) > 0) { m = i; }
     }
@@ -817,7 +817,7 @@ std::vector<double> OUPOptionMaxMin(double x, double y, double rho, double mu, d
       }
       else if(m == 4)
       {
-        for(std::size_t i = 1; i < 5; i++)
+        for(std::size_t i = 1; i < 5; ++i)
         {
           ts[i-1] = ts[i];
           Optn[i-1] = Optn[i];
@@ -859,7 +859,6 @@ std::vector<double> OUPOptionMaxMin(double x, double y, double rho, double mu, d
         else { m = 1; }
       }
     }
-    // Rcout << ts[0] << "," << Optn[0] << ", " << ts[1] << "," << Optn[1] << ", " << ts[2] << "," << Optn[2] << ", " << ts[3] << "," << Optn[3] << ", " << ts[4] << "," << Optn[4] << std::endl << std::endl;
     if(maxmin*(Optn[2]-Optn[0]) <= 0)
     {
       OOshat[0] = Optn[0];
@@ -893,9 +892,9 @@ double OUPPassageTimeModeSearch(double s, double x, double k, double omega, doub
     Dens[0+5] = 0.0;
     m[0] = 0;
     m[1] = 0;
-    for(std::size_t r = 1; r < 5; r++)
+    for(std::size_t r = 1; r < 5; ++r)
     {
-      for(std::size_t c = 0; c < 2; c++)
+      for(std::size_t c = 0; c < 2; ++c)
       {
         std::size_t co = 5*c;
         t[r+co] = t[r-1+co]+dt[c];
@@ -945,7 +944,7 @@ double OUPPassageTimeModeSearch(double s, double x, double k, double omega, doub
         }
         else if(m[c] == 4)
         {
-          for(std::size_t r = 1; r < 5; r++)
+          for(std::size_t r = 1; r < 5; ++r)
           {
             t[r-1+co] = t[r+co];
             Dens[r-1+co] = Dens[r+co];
@@ -1005,7 +1004,7 @@ double OUPPassageTimePctSearch(double s, double x, double k, double omega, doubl
       t[0] = 0.0;
       Prob[0] = 0.0;
       double dt = 0.1;
-      for(std::size_t i = 1; i < 5; i++)
+      for(std::size_t i = 1; i < 5; ++i)
       {
         t[i] = dt;
         Prob[i] = OUPPassageTimeProbability(0,x,t[i],k,omega,rho,mu,sigma);
@@ -1052,7 +1051,7 @@ double OUPPassageTimePctSearch(double s, double x, double k, double omega, doubl
           }
           else if(m == 4)
           {
-            for(std::size_t i = 1; i < 5; i++)
+            for(std::size_t i = 1; i < 5; ++i)
             {
               t[i-1] = t[i];
               Prob[i-1] = Prob[i];
@@ -1122,7 +1121,7 @@ double OUPPassageTimeMeanIntegrate(double s, double x, double k, double omega, d
     double tscale = t[5];
     double wscale = 0;
     mean = 0;
-    for(std::size_t i = 0; i < 41; i++)
+    for(std::size_t i = 0; i < 41; ++i)
     {
       wghtfnct[i] = std::exp(-t[i]);
       t[i] = t[i]*(median-s-ss)/tscale+ss;
@@ -1148,9 +1147,9 @@ double OUPPassageTimeMeanIntegrate(double s, double x, double k, double omega, d
 // [[Rcpp::export]]
 NumericVector RcppOUPADrift(NumericVector z, double rho, double mu)
 {
-  int n = z.size();
+  std::size_t n = z.size();
   NumericVector g(n);
-  for(int j = 0; j < n; j++) { g[j] = -rho*(z[j]-mu); }
+  for(std::size_t j = 0; j < n; ++j) { g[j] = -rho*(z[j]-mu); }
 
   return g;
 }
@@ -1164,9 +1163,9 @@ NumericVector RcppOUPADrift(NumericVector z, double rho, double mu)
 // [[Rcpp::export]]
 NumericVector RcppOUPADiffusion(NumericVector z, double sigma)
 {
-  int n = z.size();
+  std::size_t n = z.size();
   NumericVector h2(n);
-  for(int j = 0; j < n; j++) { h2[j] = sigma*sigma; }
+  for(std::size_t j = 0; j < n; ++j) { h2[j] = sigma*sigma; }
 
   return h2;
 }
@@ -1184,9 +1183,9 @@ NumericVector RcppOUPADiffusion(NumericVector z, double sigma)
 // [[Rcpp::export]]
 NumericVector RcppOUPAMean(NumericVector t, double s, double x, double rho, double mu, double eps)
 {
-  int m = t.size();
+  std::size_t m = t.size();
   NumericVector Gt(m+1);
-  for(int i = 0; i < m; i++) { Gt[i] = mu+(x-mu)*std::exp(-rho*(t[i]-s)); }
+  for(std::size_t i = 0; i < m; ++i) { Gt[i] = mu+(x-mu)*std::exp(-rho*(t[i]-s)); }
   Gt[m] = s;
   if(eps <= 0 || rho < 0.0000000001) { Gt[m] = std::numeric_limits<double>::infinity(); }
   else { Gt[m] = s-std::log(eps)/rho; }
@@ -1206,15 +1205,15 @@ NumericVector RcppOUPAMean(NumericVector t, double s, double x, double rho, doub
 // [[Rcpp::export]]
 NumericVector RcppOUPAVariance(NumericVector t, double s, double rho, double sigma, double eps)
 {
-  int m = t.size();
+  std::size_t m = t.size();
   NumericVector H2t(m+1);
   if(rho < 0.0000000001)
   {
-    for(int i = 0; i < m; i++) { H2t[i] = sigma*sigma*(t[i]-s); }
+    for(std::size_t i = 0; i < m; ++i) { H2t[i] = sigma*sigma*(t[i]-s); }
   }
   else
   {
-    for(int i = 0; i < m; i++) { H2t[i] = sigma*sigma/(2*rho)*(1-std::exp(-2*rho*(t[i]-s))); }
+    for(std::size_t i = 0; i < m; ++i) { H2t[i] = sigma*sigma/(2*rho)*(1-std::exp(-2*rho*(t[i]-s))); }
   }
   H2t[m] = s;
   if(eps <= 0 || rho < 0.0000000001) { H2t[m] = std::numeric_limits<double>::infinity(); }
@@ -1226,7 +1225,7 @@ NumericVector RcppOUPAVariance(NumericVector t, double s, double rho, double sig
 #ifdef USE_PARALLEL
 struct ROAD : public Worker
 {
-  RMatrix<double> p;
+  RVector<double> p;
   const RVector<double> t;
   const RVector<double> y;
   double s;
@@ -1237,15 +1236,15 @@ struct ROAD : public Worker
   double dy;
   std::size_t m;
 
-  ROAD(NumericMatrix& p, const NumericVector& t, const NumericVector& y, double s, double x, double rho, double mu, double sigma, double dy, std::size_t m)
+  ROAD(NumericVector& p, const NumericVector& t, const NumericVector& y, double s, double x, double rho, double mu, double sigma, double dy, std::size_t m)
     : p(p), t(t), y(y), s(s), x(x), rho(rho), mu(mu), sigma(sigma), dy(dy), m(m) {}
 
   void operator()(std::size_t begin, std::size_t end) {
-    for(std::size_t ij = begin; ij < end; ij++)
+    for(std::size_t ij = begin; ij < end; ++ij)
     {
       std::size_t i = ij%m;
       std::size_t j = ij/m;
-      p(i,j) = OUPDensity(t[i],y[j],s,x,rho,mu,sigma,dy);
+      p[ij] = OUPDensity(t[i],y[j],s,x,rho,mu,sigma,dy);
     }
   }
 };
@@ -1267,28 +1266,29 @@ NumericMatrix RcppOUPADensity(NumericVector t, NumericVector y, double s, double
 {
   std::size_t m = t.size();
   std::size_t n = y.size();
+  std::size_t mn = m*n;
   double dy = 0.1;
   if(n > 1) { dy = (y[n-1]-y[0])/(n-1); }
-  NumericMatrix p(m,n);
+  NumericVector p(mn);
 #ifdef USE_PARALLEL
   ROAD worker(p,t,y,s,x,rho,mu,sigma,dy,m);
-  parallelFor(0,m*n,worker);
+  parallelFor(0,mn,worker);
 #else
-  for(std::size_t i = 0; i < m; i++)
+  for(std::size_t ij = 0; ij < mn; ++ij)
   {
-    for(std::size_t j = 0; j < n; j++)
-    {
-        p(i,j) = OUPDensity(t[i],y[j],s,x,rho,mu,sigma,dy);
-    }
+    std::size_t i = ij%m;
+    std::size_t j = ij/m;
+    p[ij] = OUPDensity(t[i],y[j],s,x,rho,mu,sigma,dy);
   }
 #endif
-  return p;
+  p.attr("dim") = Dimension(m,n);
+  return as<NumericMatrix>(p);
 }
 
 #ifdef USE_PARALLEL
 struct ROAP : public Worker
 {
-  RMatrix<double> P;
+  RVector<double> P;
   const RVector<double> t;
   const RVector<double> y;
   double s;
@@ -1299,15 +1299,15 @@ struct ROAP : public Worker
   double psi;
   std::size_t m;
 
-  ROAP(NumericMatrix& P, const NumericVector& t, const NumericVector& y, double s, double x, double rho, double mu, double sigma, double psi, std::size_t m)
+  ROAP(NumericVector& P, const NumericVector& t, const NumericVector& y, double s, double x, double rho, double mu, double sigma, double psi, std::size_t m)
     : P(P), t(t), y(y), s(s), x(x), rho(rho), mu(mu), sigma(sigma), psi(psi), m(m) {}
 
   void operator()(std::size_t begin, std::size_t end) {
-    for(std::size_t ij = begin; ij < end; ij++)
+    for(std::size_t ij = begin; ij < end; ++ij)
     {
       std::size_t i = ij%m;
       std::size_t j = ij/m;
-      P(i,j) = OUPProbability(t[i],y[j],s,x,rho,mu,sigma,psi);
+      P[ij] = OUPProbability(t[i],y[j],s,x,rho,mu,sigma,psi);
     }
   }
 };
@@ -1330,26 +1330,27 @@ NumericMatrix RcppOUPAProbability(NumericVector t, NumericVector y, double s, do
 {
   std::size_t m = t.size();
   std::size_t n = y.size();
-  NumericMatrix P(m,n);
+  std::size_t mn = m*n;
+  NumericVector P(mn);
 #ifdef USE_PARALLEL
   ROAP worker(P,t,y,s,x,rho,mu,sigma,psi,m);
-  parallelFor(0,m*n,worker);
+  parallelFor(0,mn,worker);
 #else
-  for(std::size_t i = 0; i < m; i++)
+  for(std::size_t ij = 0; ij < mn; ++ij)
   {
-    for(std::size_t j = 0; j < n; j++)
-    {
-      P(i,j) = OUPProbability(t[i],y[j],s,x,rho,mu,sigma,psi);
-    }
+    std::size_t i = ij%m;
+    std::size_t j = ij/m;
+    P[ij] = OUPProbability(t[i],y[j],s,x,rho,mu,sigma,psi);
   }
 #endif
-  return P;
+  P.attr("dim") = Dimension(m,n);
+  return as<NumericMatrix>(P);
 }
 
 #ifdef USE_PARALLEL
 struct ROAPP : public Worker
 {
-  RMatrix<double> PP;
+  RVector<double> PP;
   const RVector<double> t;
   const RVector<double> y;
   double s;
@@ -1361,15 +1362,15 @@ struct ROAPP : public Worker
   double psi;
   std::size_t m;
 
-  ROAPP(NumericMatrix& PP, const NumericVector& t, const NumericVector& y, double s, double x, double rho, double mu, double sigma, double dy, double psi, std::size_t m)
+  ROAPP(NumericVector& PP, const NumericVector& t, const NumericVector& y, double s, double x, double rho, double mu, double sigma, double dy, double psi, std::size_t m)
     : PP(PP), t(t), y(y), s(s), x(x), rho(rho), mu(mu), sigma(sigma), dy(dy), psi(psi), m(m) {}
 
   void operator()(std::size_t begin, std::size_t end) {
-    for(std::size_t ij = begin; ij < end; ij++)
+    for(std::size_t ij = begin; ij < end; ++ij)
     {
       std::size_t i = ij%m;
       std::size_t j = ij/m;
-      PP(i,j) = OUPDoubleIntegral(t[i],y[j],s,x,rho,mu,sigma,dy,psi);
+      PP[ij] = OUPDoubleIntegral(t[i],y[j],s,x,rho,mu,sigma,dy,psi);
     }
   }
 };
@@ -1392,28 +1393,29 @@ NumericMatrix RcppOUPADoubleIntegral(NumericVector t, NumericVector y, double s,
 {
   std::size_t m = t.size();
   std::size_t n = y.size();
+  std::size_t mn = m*n;
   double dy = 0.1;
   if(n > 1) { dy = (y[n-1]-y[0])/(n-1); }
-  NumericMatrix PP(m,n);
+  NumericVector PP(mn);
 #ifdef USE_PARALLEL
   ROAPP worker(PP,t,y,s,x,rho,mu,sigma,dy,psi,m);
-  parallelFor(0,m*n,worker);
+  parallelFor(0,mn,worker);
 #else
-  for(std::size_t i = 0; i < m; i++)
+  for(std::size_t ij = 0; ij < mn; ++ij)
   {
-    for(std::size_t j = 0; j < n; j++)
-    {
-      PP(i,j) = OUPDoubleIntegral(t[i],y[j],s,x,rho,mu,sigma,dy,psi);
-    }
+    std::size_t i = ij%m;
+    std::size_t j = ij/m;
+    PP[ij] = OUPDoubleIntegral(t[i],y[j],s,x,rho,mu,sigma,dy,psi);
   }
 #endif
-  return PP;
+  PP.attr("dim") = Dimension(m,n);
+  return as<NumericMatrix>(PP);
 }
 
 #ifdef USE_PARALLEL
 struct ROAOO : public Worker
 {
-  RMatrix<double> OO;
+  RVector<double> OO;
   const RVector<double> s;
   const RVector<double> x;
   double t;
@@ -1428,15 +1430,15 @@ struct ROAOO : public Worker
   double c;
   std::size_t m;
 
-  ROAOO(NumericMatrix& OO, const NumericVector& s, const NumericVector& x, double t, double y, double rho, double mu, double sigma, double dy, double r, double phi, double b, double c, std::size_t m)
+  ROAOO(NumericVector& OO, const NumericVector& s, const NumericVector& x, double t, double y, double rho, double mu, double sigma, double dy, double r, double phi, double b, double c, std::size_t m)
     : OO(OO), s(s), x(x), t(t), y(y), rho(rho), mu(mu), sigma(sigma), dy(dy), r(r), phi(phi), b(b), c(c), m(m) {}
 
   void operator()(std::size_t begin, std::size_t end) {
-    for(std::size_t ij = begin; ij < end; ij++)
+    for(std::size_t ij = begin; ij < end; ++ij)
     {
       std::size_t i = ij%m;
       std::size_t j = ij/m;
-      OO(i,j) =  OUPOption(s[i],x[j],t,y,rho,mu,sigma,dy,r,phi,b,c);
+      OO[ij] =  OUPOption(s[i],x[j],t,y,rho,mu,sigma,dy,r,phi,b,c);
     }
   }
 };
@@ -1462,22 +1464,23 @@ NumericMatrix RcppOUPAOption(NumericVector s, NumericVector x, double t, double 
 {
   std::size_t m = s.size();
   std::size_t n = x.size();
+  std::size_t mn = m*n;
   double dy = 0.1;
   if(n > 1) { dy = (x[n-1]-x[0])/(n-1); }
-  NumericMatrix OO(m,n);
+  NumericVector OO(mn);
 #ifdef USE_PARALLEL
   ROAOO worker(OO,s,x,t,y,rho,mu,sigma,dy,r,phi,b,c,m);
-  parallelFor(0,m*n,worker);
+  parallelFor(0,mn,worker);
 #else
-  for(std::size_t i = 0; i < m; i++)
+  for(std::size_t ij = 0; ij < mn; ++ij)
   {
-    for(std::size_t j = 0; j < n; j++)
-    {
-      OO(i,j) = OUPOption(s[i],x[j],t,y,rho,mu,sigma,dy,r,phi,b,c);
-    }
+    std::size_t i = ij%m;
+    std::size_t j = ij/m;
+    OO[ij] = OUPOption(s[i],x[j],t,y,rho,mu,sigma,dy,r,phi,b,c);
   }
 #endif
-  return OO;
+  OO.attr("dim") = Dimension(m,n);
+  return as<NumericMatrix>(OO);
 }
 
 #ifdef USE_PARALLEL
@@ -1504,7 +1507,7 @@ struct ROAOOs : public Worker
     : env(env), x(x), t(t), y(y), rho(rho), mu(mu), sigma(sigma), dy(dy), r(r), phi(phi), b(b), c(c), tsguess(tsguess), tsmax(tsmax), tsmin(tsmin), maxmin(maxmin) {}
 
   void operator()(std::size_t begin, std::size_t end) {
-    for(std::size_t j = begin; j < end; j++)
+    for(std::size_t j = begin; j < end; ++j)
     {
       std::vector<double> OOshat = OUPOptionMaxMin(x[j],y,rho,mu,sigma,dy,r,phi,b,c,tsguess,tsmax,tsmin,maxmin);
       env(0,j) = OOshat[0];
@@ -1761,7 +1764,7 @@ NumericVector RcppOUPADecisionThreshold(double y, double rho, double mu, double 
       t[0] = env[1];
       dx = (Optn[0]-b)/2;
       m = 0;
-      for(int i = 1; i < 5; i++)
+      for(int i = 1; i < 5; ++i)
       {
         x[i] = x[i-1]+dx;
         env = OUPOptionMaxMin(x[i],y,rho,mu,sigma,0.1,r,phi,b,c,env[1],1100,0,1);
@@ -1840,7 +1843,7 @@ NumericVector RcppOUPADecisionThreshold(double y, double rho, double mu, double 
       }
       else if(m == 4)
       {
-        for(int i = 1; i < 5; i++)
+        for(int i = 1; i < 5; ++i)
         {
           x[i-1] = x[i];
           Optn[i-1] = Optn[i];
@@ -1909,7 +1912,7 @@ NumericVector RcppOUPADecisionThreshold(double y, double rho, double mu, double 
 #ifdef USE_PARALLEL
 struct ROABC : public Worker
 {
-  RMatrix<double> BC;
+  RVector<double> BC;
   const RVector<double> s;
   const RVector<double> x;
   double t;
@@ -1922,15 +1925,15 @@ struct ROABC : public Worker
   double c;
   std::size_t m;
 
-  ROABC(NumericMatrix& BC, const NumericVector& s, const NumericVector& x, double t, double y, double rho, double mu, double r, double phi, double b, double c, std::size_t m)
+  ROABC(NumericVector& BC, const NumericVector& s, const NumericVector& x, double t, double y, double rho, double mu, double r, double phi, double b, double c, std::size_t m)
     : BC(BC), s(s), x(x), t(t), y(y), rho(rho), mu(mu), r(r), phi(phi), b(b), c(c), m(m) {}
 
   void operator()(std::size_t begin, std::size_t end) {
-    for(std::size_t ij = begin; ij < end; ij++)
+    for(std::size_t ij = begin; ij < end; ++ij)
     {
       std::size_t i = ij%m;
       std::size_t j = ij/m;
-      BC(i,j) =  OUPObligation(s[i],x[j],t,y,rho,mu,r,phi,b,c);
+      BC[ij] =  OUPObligation(s[i],x[j],t,y,rho,mu,r,phi,b,c);
     }
   }
 };
@@ -1955,20 +1958,21 @@ NumericMatrix RcppOUPAObligation(NumericVector s, NumericVector x, double t, dou
 {
   std::size_t m = s.size();
   std::size_t n = x.size();
-  NumericMatrix BC(m,n);
+  std::size_t mn = m*n;
+  NumericVector BC(mn);
 #ifdef USE_PARALLEL
   ROABC worker(BC,s,x,t,y,rho,mu,r,phi,b,c,m);
-  parallelFor(0,m*n,worker);
+  parallelFor(0,mn,worker);
 #else
-  for(std::size_t i = 0; i < m; i++)
+  for(std::size_t ij = 0; ij < mn; ++ij)
   {
-    for(std::size_t j = 0; j < n; j++)
-    {
-      BC(i,j) = OUPObligation(s[i],x[j],t,y,rho,mu,r,phi,b,c);
-    }
+    std::size_t i = ij%m;
+    std::size_t j = ij/m;
+    BC[ij] = OUPObligation(s[i],x[j],t,y,rho,mu,r,phi,b,c);
   }
 #endif
-  return BC;
+  BC.attr("dim") = Dimension(m,n);
+  return as<NumericMatrix>(BC);
 }
 
 #ifdef USE_PARALLEL
@@ -1987,7 +1991,7 @@ struct ROAPTMMMzx : public Worker
     : tmmmtmmmx(tmmmtmmmx), zx(zx), s(s), k(k), omega(omega), rho(rho), mu(mu), sigma(sigma) {}
 
   void operator()(std::size_t begin, std::size_t end) {
-    for(std::size_t j = begin; j < end; j++)
+    for(std::size_t j = begin; j < end; ++j)
     {
       tmmmtmmmx(1,j) = OUPPassageTimePctSearch(s,zx[j],k,omega,rho,mu,sigma,0.5);
       tmmmtmmmx(0,j) = OUPPassageTimeModeSearch(s,zx[j],k,omega,rho,mu,sigma,tmmmtmmmx(1,j));
@@ -2030,7 +2034,7 @@ NumericMatrix RcppOUPAPassageTimeModeMedianMean(double k, double s, double x, do
     ROAPTMMMzx worker(tmmmtmmmx,zx,s,k,omega,rho,mu,sigma);
     parallelFor(0,n,worker);
 #else
-    for(std::size_t j = 0; j < n; j++)
+    for(std::size_t j = 0; j < n; ++j)
     {
       tmmmtmmmx(1,j) = OUPPassageTimePctSearch(s,zx[j],k,omega,rho,mu,sigma,0.5);
       tmmmtmmmx(0,j) = OUPPassageTimeModeSearch(s,zx[j],k,omega,rho,mu,sigma,tmmmtmmmx(1,j));
@@ -2058,7 +2062,7 @@ struct ROAPTPctzx : public Worker
     : tpcttpctx(tpcttpctx), zx(zx), s(s), k(k), omega(omega), rho(rho), mu(mu), sigma(sigma), Ppct(Ppct) {}
 
   void operator()(std::size_t begin, std::size_t end) {
-    for(std::size_t j = begin; j < end; j++)
+    for(std::size_t j = begin; j < end; ++j)
     {
       tpcttpctx(0,j) = OUPPassageTimePctSearch(s,zx[j],k,omega,rho,mu,sigma,1-Ppct);
       tpcttpctx(1,j) = OUPPassageTimePctSearch(s,zx[j],k,omega,rho,mu,sigma,0.5);
@@ -2106,7 +2110,7 @@ NumericMatrix RcppOUPAPassageTimePercentiles(double k, double s, double x, doubl
     ROAPTPctzx worker(tpcttpctx,zx,s,k,omega,rho,mu,sigma,pct);
     parallelFor(0,n,worker);
 #else
-    for(std::size_t j = 0; j < n; j++)
+    for(std::size_t j = 0; j < n; ++j)
     {
       tpcttpctx(0,j) = OUPPassageTimePctSearch(s,zx[j],k,omega,rho,mu,sigma,1-pct);
       tpcttpctx(1,j) = OUPPassageTimePctSearch(s,zx[j],k,omega,rho,mu,sigma,0.5);
@@ -2120,7 +2124,7 @@ NumericMatrix RcppOUPAPassageTimePercentiles(double k, double s, double x, doubl
 #ifdef USE_PARALLEL
 struct ROAPTDx : public Worker
 {
-  RMatrix<double> ptptx;
+  RVector<double> ptptx;
   const RVector<double> t;
   double x;
   double s;
@@ -2132,17 +2136,20 @@ struct ROAPTDx : public Worker
   double dt;
   std::size_t m;
 
-  ROAPTDx(NumericMatrix& ptptx, const NumericVector& t, double x, double s, double k, double omega, double rho, double mu, double sigma, double dt, std::size_t m)
+  ROAPTDx(NumericVector& ptptx, const NumericVector& t, double x, double s, double k, double omega, double rho, double mu, double sigma, double dt, std::size_t m)
     : ptptx(ptptx), t(t), x(x), s(s), k(k), omega(omega), rho(rho), mu(mu), sigma(sigma), dt(dt), m(m) {}
 
   void operator()(std::size_t begin, std::size_t end) {
-    for(std::size_t i = begin; i < end; i++) { ptptx(i,0) = OUPPassageTimeDensity(s,x,t[i],k,omega,rho,mu,sigma,dt); }
+    for(std::size_t i = begin; i < end; ++i)
+    {
+      ptptx[i] = OUPPassageTimeDensity(s,x,t[i],k,omega,rho,mu,sigma,dt);
+    }
   }
 };
 
 struct ROAPTDzx : public Worker
 {
-  RMatrix<double> ptptx;
+  RVector<double> ptptx;
   const RVector<double> t;
   const RVector<double> zx;
   double s;
@@ -2154,15 +2161,15 @@ struct ROAPTDzx : public Worker
   double dt;
   std::size_t m;
 
-  ROAPTDzx(NumericMatrix& ptptx, const NumericVector& t, const NumericVector& zx, double s, double k, double omega, double rho, double mu, double sigma, double dt, std::size_t m)
+  ROAPTDzx(NumericVector& ptptx, const NumericVector& t, const NumericVector& zx, double s, double k, double omega, double rho, double mu, double sigma, double dt, std::size_t m)
     : ptptx(ptptx), t(t), zx(zx), s(s), k(k), omega(omega), rho(rho), mu(mu), sigma(sigma), dt(dt), m(m) {}
 
   void operator()(std::size_t begin, std::size_t end) {
-    for(std::size_t ij = begin; ij < end; ij++)
+    for(std::size_t ij = begin; ij < end; ++ij)
     {
       std::size_t i = ij%m;
       std::size_t j = ij/m;
-      ptptx(i,j) = OUPPassageTimeDensity(s,zx[j],t[i],k,omega,rho,mu,sigma,dt);
+      ptptx[ij] = OUPPassageTimeDensity(s,zx[j],t[i],k,omega,rho,mu,sigma,dt);
     }
   }
 };
@@ -2189,38 +2196,46 @@ NumericMatrix RcppOUPAPassageTimeDensity(NumericVector t, double k, double s, do
   if(m > 1) { dt = std::abs(t[m-1]-t[0])/(m-1); }
   if(z.isNull())
   {
-    NumericMatrix ptptx(m,1);
+    NumericVector ptptx(m);
 #ifdef USE_PARALLEL
     ROAPTDx worker(ptptx,t,x,s,k,omega,rho,mu,sigma,dt,m);
     parallelFor(0,m,worker);
 #else
-    for(std::size_t i = 0; i < m; i++) {  ptptx(i,0) = OUPPassageTimeDensity(s,x,t[i],k,omega,rho,mu,sigma,dt); }
+    for(std::size_t i = 0; i < m; ++i)
+    {
+      ptptx[i] = OUPPassageTimeDensity(s,x,t[i],k,omega,rho,mu,sigma,dt);
+    }
 #endif
-    return ptptx;
+    ptptx.attr("dim") = Dimension(m,1);
+    return as<NumericMatrix>(ptptx);
   }
   else
   {
     NumericVector zx(z);
     zx.push_back(x);
     std::size_t n = zx.size();
-    NumericMatrix ptptx(m,n);
+    std::size_t mn = m*n;
+    NumericVector ptptx(mn);
 #ifdef USE_PARALLEL
     ROAPTDzx worker(ptptx,t,zx,s,k,omega,rho,mu,sigma,dt,m);
-    parallelFor(0,m*n,worker);
+    parallelFor(0,mn,worker);
 #else
-  for(std::size_t i = 0; i < m; i++)
-  {
-    for(std::size_t j = 0; j < n; j++) { ptptx(i,j) = OUPPassageTimeDensity(s,zx[j],t[i],k,omega,rho,mu,sigma,dt); }
-  }
+    for(std::size_t ij = 0; ij < mn; ++ij)
+    {
+      std::size_t i = ij%m;
+      std::size_t j = ij/m;
+      ptptx[ij] = OUPPassageTimeDensity(s,zx[j],t[i],k,omega,rho,mu,sigma,dt);
+    }
 #endif
-    return ptptx;
+    ptptx.attr("dim") = Dimension(m,n);
+    return as<NumericMatrix>(ptptx);
   }
 }
 
 #ifdef USE_PARALLEL
 struct ROAPTPx : public Worker
 {
-  RMatrix<double> PtPtx;
+  RVector<double> PtPtx;
   const RVector<double> t;
   double x;
   double s;
@@ -2231,20 +2246,20 @@ struct ROAPTPx : public Worker
   double sigma;
   std::size_t m;
 
-  ROAPTPx(NumericMatrix& PtPtx, const NumericVector& t, double x, double s, double k, double omega, double rho, double mu, double sigma, std::size_t m)
+  ROAPTPx(NumericVector& PtPtx, const NumericVector& t, double x, double s, double k, double omega, double rho, double mu, double sigma, std::size_t m)
     : PtPtx(PtPtx), t(t), x(x), s(s), k(k), omega(omega), rho(rho), mu(mu), sigma(sigma), m(m) {}
 
   void operator()(std::size_t begin, std::size_t end) {
-    for(std::size_t i = begin; i < end; i++)
+    for(std::size_t i = begin; i < end; ++i)
     {
-      PtPtx(i,0) = OUPPassageTimeProbability(s,x,t[i],k,omega,rho,mu,sigma);
+      PtPtx[i] = OUPPassageTimeProbability(s,x,t[i],k,omega,rho,mu,sigma);
     }
   }
 };
 
 struct ROAPTPzx : public Worker
 {
-  RMatrix<double> PtPtx;
+  RVector<double> PtPtx;
   const RVector<double> t;
   const RVector<double> zx;
   double s;
@@ -2255,15 +2270,15 @@ struct ROAPTPzx : public Worker
   double sigma;
   std::size_t m;
 
-  ROAPTPzx(NumericMatrix& PtPtx, const NumericVector& t, const NumericVector& zx, double s, double k, double omega, double rho, double mu, double sigma, std::size_t m)
+  ROAPTPzx(NumericVector& PtPtx, const NumericVector& t, const NumericVector& zx, double s, double k, double omega, double rho, double mu, double sigma, std::size_t m)
     : PtPtx(PtPtx), t(t), zx(zx), s(s), k(k), omega(omega), rho(rho), mu(mu), sigma(sigma), m(m) {}
 
   void operator()(std::size_t begin, std::size_t end) {
-    for(std::size_t ij = begin; ij < end; ij++)
+    for(std::size_t ij = begin; ij < end; ++ij)
     {
       std::size_t i = ij%m;
       std::size_t j = ij/m;
-      PtPtx(i,j) = OUPPassageTimeProbability(s,zx[j],t[i],k,omega,rho,mu,sigma);
+      PtPtx[ij] = OUPPassageTimeProbability(s,zx[j],t[i],k,omega,rho,mu,sigma);
     }
   }
 };
@@ -2288,30 +2303,38 @@ NumericMatrix RcppOUPAPassageTimeProbability(NumericVector t, double k, double s
   std::size_t m = t.size();
   if(z.isNull())
   {
-    NumericMatrix PtPtx(m,1);
+    NumericVector PtPtx(m);
 #ifdef USE_PARALLEL
     ROAPTPx worker(PtPtx,t,x,s,k,omega,rho,mu,sigma,m);
     parallelFor(0,m,worker);
 #else
-    for(std::size_t i = 0; i < m; i++) { PtPtx(i,0) = OUPPassageTimeProbability(s,x,t[i],k,omega,rho,mu,sigma); }
+    for(std::size_t i = 0; i < m; ++i)
+    {
+      PtPtx[i] = OUPPassageTimeProbability(s,x,t[i],k,omega,rho,mu,sigma);
+    }
 #endif
-    return PtPtx;
+    PtPtx.attr("dim") = Dimension(m,1);
+    return as<NumericMatrix>(PtPtx);
   }
   else
   {
     NumericVector zx(z);
     zx.push_back(x);
     std::size_t n = zx.size();
-    NumericMatrix PtPtx(m,n);
+    std::size_t mn = m*n;
+    NumericVector PtPtx(mn);
 #ifdef USE_PARALLEL
     ROAPTPzx worker(PtPtx,t,zx,s,k,omega,rho,mu,sigma,m);
-    parallelFor(0,m*n,worker);
+    parallelFor(0,mn,worker);
 #else
-  for(std::size_t i = 0; i < m; i++)
-  {
-    for(std::size_t j = 0; j < n; j++) { PtPtx(i,j) = OUPPassageTimeProbability(s,zx[j],t[i],k,omega,rho,mu,sigma); }
-  }
+    for(std::size_t ij = 0; ij < mn; ++ij)
+    {
+      std::size_t i = ij%m;
+      std::size_t j = ij/m;
+      PtPtx[ij] = OUPPassageTimeProbability(s,zx[j],t[i],k,omega,rho,mu,sigma);
+    }
 #endif
-    return PtPtx;
+    PtPtx.attr("dim") = Dimension(m,n);
+    return as<NumericMatrix>(PtPtx);
   }
 }
