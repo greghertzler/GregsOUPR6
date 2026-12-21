@@ -246,7 +246,7 @@ parApply() and future_apply() failed. The whole R6 object is copied to
 each thread, which locks up the computer. Rccp can be hundreds of times
 faster and makes Monte-Carlo simulations practical for interactive
 applications such as RStudio and RShiny. RcppParallel speeds the
-calculations another five to eight times.
+calculations another two to eight times.
 
 Monte Carlo simulations are possible paths taken by the stochastic
 integral equation. Paths can go forward or backward and may be bounded.
@@ -306,50 +306,52 @@ are installed.
 ## From the Console
 
 Rcpp and RcppParallel functions are available in R, the RStudio console
-and RShiny apps. From the console, a simulation of 1,000,000 forward
-paths over 100 time intervals would be:
+and RShiny apps. Inputs must be validated before calling the functions,
+or the functions will throw errors and halt execution. From the console,
+a simulation of 1,000,000 forward paths over 100 time intervals would
+be:
 
      stdnorm <- RcppOUPMCStandardNormal(101,1,1000000,9999,1)
      fwd <- RcppOUPMCForwardPaths(stdnorm,15,101,1,0.1,0.5,1000000,-15,15,5)
 
 The R6 object doesn't give users a choice, but from the console there
-are four random number generators available: dqrng, std::mt19937, sitmo,
+are four random number generators available: dqrng, sitmo, std::mt19937,
 and rnorm. In the last argument of the function, these are requested as
 engine 1, 2, 3 or 4, respectively. Microbenchmark median times for
 100,000,000 standard normal variables are:
 
-    Unit: milliseconds
-              language        engine    transform  StandardNormal
-    -------------------------------------------------------------
-                  Rcpp         rnorm    inversion       4145.0140
-                  Rcpp   sitmo::prng   Box-Muller       3937.8950
-                  Rcpp  std::mt19937   Box-Muller       3231.4860
-                  Rcpp  dqrng::pcg64     Ziggurat        727.3865
-          RcppParallel   sitmo::prng   Box-Muller        585.1609
-          RcppParallel  std::mt19937   Box-Muller        547.9659
-          RcppParallel  dqrng::pcg64     Ziggurat        247.1802
+    Unit: milliseconds                                      Standard
+              language                 engine   transform    Normal
+    ----------------------------------------------------------------
+                  Rcpp                  rnorm   inversion  4147.2270
+                  Rcpp           std::mt19937  Box-Muller  3254.3150
+                  Rcpp            sitmo::prng    Ziggurat  1243.2160
+                  Rcpp  dqrng::xoshiro256plus    Ziggurat   581.5975
+          RcppParallel           std::mt19937  Box-Muller   549.5737
+          RcppParallel            sitmo::prng    Ziggurat   299.0138
+          RcppParallel  dqrng::xoshiro256plus    Ziggurat   231.9672
 
 The random number generators generate uniform random variables. More
 time is spent transforming uniform to normal random variables. The
 method of transform is also listed. These include inverting the
 cumulative normal, the Polar Box-Muller transform and the Ziggurat
 transform. The Ziggurat transform is a sophisticated lookup table and
-much faster. Results on your computer may vary. On Unix-alike operating
-systems, the Polar Box-Muller transform has been replaced with the
-Ziggurat transform.
+much faster. It is a dqrng function which is also applied to sitmo. If
+sitmo is installed but dqrng isn't, sitmo uses the Polar Box-Muller
+transform and slows way down.
 
-Both dqrng and sitmo have other random number generators, but
-dqrng::pcg64 and sitmo::prng are the defaults. Both packages are
-optional. If dqrng is not installed, the fall back is std::mt19937,
-which is always available. Therefore, sitmo::prng and rnorm will only
-used if requested as engines 3 and 4. If sitmo::prng is requested but
-not installed the fallback is rnorm.
+The dqrng and sitmo packages have other random number generators, but
+dqrng::xoshiro256plus and sitmo::prng are thread safe in RcppParallel.
+Both packages are optional. If dqrng is not installed, the fall back is
+sitmo. If sitmo is not installed the fallback is std::mt19937, which is
+always available Therefore, rnorm will only be called if requested as
+engine 4.
 
 To speed the calculations, a matrix of standard normal variables is
 calculated and reused. The matrix starts small, but can become very big.
-For example, 100,000,000 standard normal variables multiplied by 8 bytes
-is an 800 MB matrix. Limits are imposed. For the Shiny app, the limit is
-400 MB. For R6 objects, Rcpp and RcppParallel, the limit is 16,000 MB.
+For example, 100,000,000 elements multiplied by 8 bytes is an 800 MB
+matrix. Limits are imposed. For the Shiny app, the limit is 400 MB. For
+R6 objects, Rcpp and RcppParallel, the limit is 16 GB.
 
 Another choice available from the console is the method of simulation,
 either a 4th-order Runge-Kutta numerical integration or the stochastic
@@ -359,7 +361,7 @@ equation. Arguments 1, 2 and 3 are reserved for possible future
 implementations of 1st-order Euler and 2nd and 3rd order Maryuma or
 Runge-Kutta methods. But this could be dangerous. Users might use them.
 The purpose would be to demonstrate that low-order numerical methods
-only converge with short time intervals.
+only converge if time intervals are very short.
 
 In the function above, the skip argument divides the time intervals. For
 example, if the number of times is 101, there are 100 time intervals.

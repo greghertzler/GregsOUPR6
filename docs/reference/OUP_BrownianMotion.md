@@ -4,7 +4,7 @@ Brownian Motion is constructed from stationary increments.
 
 ## Format
 
-csv file with 1001 rows and 4 columns
+csv file with 11001 rows and 4 columns
 
 ## Details
 
@@ -28,10 +28,11 @@ z(2)=z(1)+e(1), and so on.
 
 The stochastic integral equation can be defined over any time interval.
 Suppose z(1) is substituted into z(2) to show that z(2)=z(0)+e(0)+e(1).
-The mean is z(0), but the variance is e(0)^2+e(1)^2. Continuing on,
-Brownian Motion at any time is the initial fixed state plus a running
-total of the stationary increments. The longer the time interval, the
-larger the variance.
+The mean is z(0), but the variance is e(0)^2+e(1)^2 because the
+stationary increments are uncorrelated. Continuing on, Brownian Motion
+at any time is the initial fixed state plus a running total of the
+stationary increments. The longer the time interval, the larger the
+variance.
 
 The test for Brownian Motion is the opposite of the test for stationary
 increments. Parameter rho is expected to be zero. If rho is zero, the
@@ -49,6 +50,6 @@ Then do a Likelihood Ratio Test comparing the unrestricted and
 restricted estimates. If the Log Likelihoods are not significantly
 different, the hypothesis of Brownian Motion cannot be rejected.
 
-Because the stationary increments are eps(t-s)^0.5, where eps~N(0,1) and
-t-s=1, parameter sigma should not be significantly different from one.
-For Scaled Brownian Motion, sigma will be some other constant.
+The stationary increments are eps(t-s)^0.5, where eps~N(0,1). In this
+data, t-s=1 and parameter sigma should not be significantly different
+from one. For Scaled Brownian Motion, sigma will be some other constant.

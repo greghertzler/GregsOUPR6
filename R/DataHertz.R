@@ -70,9 +70,9 @@ NULL
 #'
 #' The stochastic integral equation can be defined over any time interval.  Suppose z(1) is
 #'  substituted into z(2) to show that z(2)=z(0)+e(0)+e(1). The mean is z(0), but the variance
-#'  is e(0)^2+e(1)^2.  Continuing on, Brownian Motion at any time is the initial fixed state plus
-#'  a running total of the stationary increments.  The longer the time interval, the larger the
-#'  variance.
+#'  is e(0)^2+e(1)^2 because the stationary increments are uncorrelated.  Continuing on,
+#'  Brownian Motion at any time is the initial fixed state plus a running total of the
+#'  stationary increments.  The longer the time interval, the larger the variance.
 #'
 #' The test for Brownian Motion is the opposite of the test for stationary increments.  Parameter
 #'  rho is expected to be zero.  If rho is zero, the mean of the Ornstein-Uhlenbeck Process
@@ -87,14 +87,14 @@ NULL
 #'  the Log Likelihoods are not significantly different, the hypothesis of Brownian Motion
 #'  cannot be rejected.
 #'
-#' Because the stationary increments are eps(t-s)^0.5, where eps~N(0,1) and t-s=1, parameter
-#'  sigma should not be significantly different from one.  For Scaled Brownian Motion, sigma
-#'  will be some other constant.
+#' The stationary increments are eps(t-s)^0.5, where eps~N(0,1).  In this data, t-s=1 and
+#'  parameter sigma should not be significantly different from one.  For Scaled Brownian Motion,
+#'  sigma will be some other constant.
 #'
 #' @docType data
 #' @keywords datasets
 #' @name OUP_BrownianMotion
-#' @format csv file with 1001 rows and 4 columns
+#' @format csv file with 11001 rows and 4 columns
 NULL
 
 #' Observation intervals of different lengths and the Ornstein-Uhlenbeck Process
@@ -245,15 +245,15 @@ NULL
 #'
 #' \itemize{
 #'   \item tau: time variable
-#'   \item dqrng: dqrng::pcg64 uniform random numbers with Ziggurat transform to normal
+#'   \item dqrng: dqrng::xoshiro256plus uniform random numbers with Ziggurat transform to normal
+#'   \item sitmo:  sitmo::prng uniform random numbers with Ziggurat transform to normal
 #'   \item mt19937: std::mt19937 uniform random numbers with Polar Box-Muller transform to normal
-#'   \item sitmo:  sitmo::prng uniform random numbers with Polar Box-Muller transform to normal
 #'   \item rnorm:  rnorm uniform random numbers with cumulative normal inversion
 #' }
 #'
 #' An important assumption of the Ornstein-Uhlenbeck Process is stationary increments. An
 #'  increment is eps(t-s)^0.5, where eps~N(0,1) and t-s is a time interval.  This data has
-#'  time intervals equal to one and eps from random number generators dqrng, mt19937, sitmo
+#'  time intervals equal to one and eps from random number generators dqrng, sitmo, mt19937
 #'  and rnorm.
 #'
 #' Random number generators must pass many tests.  Here we test for stationary increments as
@@ -274,7 +274,7 @@ NULL
 #' @docType data
 #' @keywords datasets
 #' @name OUP_StationaryIncrements
-#' @format csv file with 1001 rows and 5 columns
+#' @format csv file with 10001 rows and 5 columns
 NULL
 
 #' Water in Farm Dams in the Riverina of New South Wales

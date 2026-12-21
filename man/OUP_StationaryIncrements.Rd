@@ -5,7 +5,7 @@
 \alias{OUP_StationaryIncrements}
 \title{Stationary increments}
 \format{
-csv file with 1001 rows and 5 columns
+csv file with 10001 rows and 5 columns
 }
 \description{
 Stationary increments are created from pseudo-random standard normal variables.
@@ -13,15 +13,15 @@ Stationary increments are created from pseudo-random standard normal variables.
 \details{
 \itemize{
 \item tau: time variable
-\item dqrng: dqrng::pcg64 uniform random numbers with Ziggurat transform to normal
+\item dqrng: dqrng::xoshiro256plus uniform random numbers with Ziggurat transform to normal
+\item sitmo:  sitmo::prng uniform random numbers with Ziggurat transform to normal
 \item mt19937: std::mt19937 uniform random numbers with Polar Box-Muller transform to normal
-\item sitmo:  sitmo::prng uniform random numbers with Polar Box-Muller transform to normal
 \item rnorm:  rnorm uniform random numbers with cumulative normal inversion
 }
 
 An important assumption of the Ornstein-Uhlenbeck Process is stationary increments. An
 increment is eps(t-s)^0.5, where eps~N(0,1) and t-s is a time interval.  This data has
-time intervals equal to one and eps from random number generators dqrng, mt19937, sitmo
+time intervals equal to one and eps from random number generators dqrng, sitmo, mt19937
 and rnorm.
 
 Random number generators must pass many tests.  Here we test for stationary increments as
