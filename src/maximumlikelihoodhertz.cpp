@@ -189,7 +189,7 @@ struct NMlnLrhozero : public Worker
 
   void operator()(std::size_t begin, std::size_t end) {
     double local_logL = logL;
-    for(std::size_t i = begin; i < end; i++)
+    for(std::size_t i = begin; i < end; ++i)
     {
       double mean = z[i];
       double variance = sgma*sgma*(tau[i+1]-tau[i]);
@@ -220,7 +220,7 @@ struct NMlnL : public Worker
 
   void operator()(std::size_t begin, std::size_t end) {
     double local_logL = logL;
-    for(std::size_t i = begin; i < end; i++)
+    for(std::size_t i = begin; i < end; ++i)
     {
       double mean = mu+(z[i]-mu)*std::exp(-rho*(tau[i+1]-tau[i]));
       double variance = sgma*sgma/(2*rho)*(1-std::exp(-2*rho*(tau[i+1]-tau[i])));
@@ -249,7 +249,7 @@ double NMLogLikelihood(NumericVector tau, NumericVector z, double rho, double mu
     parallelReduce(0,m-1,worker);
     logL = worker.logL;
 #else
-    for(std::size_t i = 0; i < m-1; i++)
+    for(std::size_t i = 0; i < m-1; ++i)
     {
       double mean = z[i];
       double variance = sgma*sgma*(tau[i+1]-tau[i]);
@@ -266,7 +266,7 @@ double NMLogLikelihood(NumericVector tau, NumericVector z, double rho, double mu
     parallelReduce(0,m-1,worker);
     logL = worker.logL;
 #else
-    for(std::size_t i = 0; i < m-1; i++)
+    for(std::size_t i = 0; i < m-1; ++i)
     {
       double mean = mu+(z[i]-mu)*std::exp(-rho*(tau[i+1]-tau[i]));
       double variance = sgma*sgma/(2*rho)*(1-std::exp(-2*rho*(tau[i+1]-tau[i])));
@@ -296,7 +296,7 @@ struct ROMLPlnLrhozero : public Worker
 
   void operator()(std::size_t begin, std::size_t end) {
     double local_logL = logL;
-    for(std::size_t i = begin; i < end; i++)
+    for(std::size_t i = begin; i < end; ++i)
     {
       double mean = z[i];
       double variance = sgma*sgma*(tau[i+1]-tau[i]);
@@ -329,7 +329,7 @@ struct ROMLPlnL : public Worker
   void operator()(std::size_t begin, std::size_t end) {
     double local_logL = logL;
     double local_alpha = alpha;
-    for(std::size_t i = begin; i < end; i++)
+    for(std::size_t i = begin; i < end; ++i)
     {
       double mean = mu+(z[i]-mu)*std::exp(-rho*(tau[i+1]-tau[i]));
       double variance = sgma*sgma/(2*rho)*(1-std::exp(-2*rho*(tau[i+1]-tau[i])));
@@ -375,7 +375,7 @@ NumericVector RcppOUPMLLogLikelihood(NumericVector tau, NumericVector z, double 
     parallelReduce(0,m-1,worker);
     logL[2] = worker.logL;
 #else
-    for(std::size_t i = 0; i < m-1; i++)
+    for(std::size_t i = 0; i < m-1; ++i)
     {
       double mean = z[i];
       double variance = sgma*sgma*(tau[i+1]-tau[i]);
@@ -394,7 +394,7 @@ NumericVector RcppOUPMLLogLikelihood(NumericVector tau, NumericVector z, double 
     logL[2] = worker.logL;
     logL[1] = 0.5*worker.alpha/(m-1);
 #else
-    for(std::size_t i = 0; i < m-1; i++)
+    for(std::size_t i = 0; i < m-1; ++i)
     {
       double mean = mu+(z[i]-mu)*std::exp(-rho*(tau[i+1]-tau[i]));
       double variance = sgma*sgma/(2*rho)*(1-std::exp(-2*rho*(tau[i+1]-tau[i])));
@@ -429,7 +429,7 @@ NumericMatrix RcppOUPMLNMStart(NumericVector tau, NumericVector z, Nullable<doub
   double sum = 0.0;
   double invsq = 0.0;
   double sbmsq = 0.0;
-  for(std::size_t i = 0; i < m-1; i++)
+  for(std::size_t i = 0; i < m-1; ++i)
   {
     sum += z[i+1];
     invsq += z[i+1]*z[i+1];
@@ -520,7 +520,7 @@ NumericVector RcppOUPMLNelderMead(NumericVector tau, NumericVector z, NumericVec
   NumericVector tc(k);
   NumericVector ts(k);
   int nk = 0;
-  for(int i = 0; i < k; i++)
+  for(int i = 0; i < k; ++i)
   {
     if(steps[i] == 0)
     {
@@ -559,21 +559,21 @@ NumericVector RcppOUPMLNelderMead(NumericVector tau, NumericVector z, NumericVec
       starts += 1;
       sign *= -1;
       // initial simplex
-      for(int i = 0; i < nk; i++)
+      for(int i = 0; i < nk; ++i)
       {
         tplex(i,0) = theta[Ix[i]];
       }
       Lplex[0] = LnL;
-      for(int j = 1; j < nk+1; j++)
+      for(int j = 1; j < nk+1; ++j)
       {
-        for(int i = 0; i < j-1; i++)
+        for(int i = 0; i < j-1; ++i)
         {
           tplex(i,j) = theta[Ix[i]];
           tj[Ix[i]] = tplex(i,j);
         }
         tplex(j-1,j) = theta[Ix[j-1]]+sign*steps[Ix[j-1]];
         tj[Ix[j-1]] = tplex(j-1,j);
-        for(int i = j; i < nk; i++)
+        for(int i = j; i < nk; ++i)
         {
           tplex(i,j) = theta[Ix[i]];
           tj[Ix[i]] = tplex(i,j);
@@ -593,7 +593,7 @@ NumericVector RcppOUPMLNelderMead(NumericVector tau, NumericVector z, NumericVec
         jmin = 0;
         double Lmax = Lplex[0];
         jmax = 0;
-        for(int j = 1; j < nk+1; j++)
+        for(int j = 1; j < nk+1; ++j)
         {
           if(Lplex[j] < Lmin)
           {
@@ -609,7 +609,7 @@ NumericVector RcppOUPMLNelderMead(NumericVector tau, NumericVector z, NumericVec
 // Rcout << "Lmin,jmin,Lmax,jmax\n" << Lmin << "," << jmin << "," << Lmax << "," << jmax << std::endl;
         //  penultimate function value
         double Lpenult = Lmin;
-        for(int j = 0; j < nk+1; j++)
+        for(int j = 0; j < nk+1; ++j)
         {
           if(Lpenult < Lplex[j] && Lplex[j] < Lmax)
           {
@@ -618,14 +618,14 @@ NumericVector RcppOUPMLNelderMead(NumericVector tau, NumericVector z, NumericVec
         }
 // Rcout << "Lpenult\n" << Lpenult << std::endl;
         //   calculate centroid of all but Lmax
-        for(int i = 0; i < nk; i++)
+        for(int i = 0; i < nk; ++i)
         {
           tbar[Ix[i]] = 0;
-          for(int j = 0; j < jmax; j++)
+          for(int j = 0; j < jmax; ++j)
           {
             tbar[Ix[i]] = tbar[Ix[i]]+tplex(i,j);
           }
-          for(int j = jmax+1; j < nk+1; j++)
+          for(int j = jmax+1; j < nk+1; ++j)
           {
             tbar[Ix[i]] = tbar[Ix[i]]+tplex(i,j);
           }
@@ -634,7 +634,7 @@ NumericVector RcppOUPMLNelderMead(NumericVector tau, NumericVector z, NumericVec
         double Lbar = -NMLogLikelihood(tau,z,tbar[0],tbar[1],tbar[2]);
 // Rcout << "tbar\n" << tbar << "\nLbar\n" << Lbar << std::endl;
         //    calculate reflection of Lmax
-        for(int i = 0; i < nk; i++)
+        for(int i = 0; i < nk; ++i)
         {
           tr[Ix[i]] = tbar[Ix[i]]+rho*(tbar[Ix[i]]-tplex(i,jmax));
         }
@@ -643,14 +643,14 @@ NumericVector RcppOUPMLNelderMead(NumericVector tau, NumericVector z, NumericVec
         //    expansion
         if(Lr < Lmin)
         {
-          for(int i = 0; i < nk; i++)
+          for(int i = 0; i < nk; ++i)
           {
             te[Ix[i]] = tbar[Ix[i]]+epsilon*(tr[Ix[i]]-tbar[Ix[i]]);
           }
           double Le = -NMLogLikelihood(tau,z,te[0],te[1],te[2]);
           if(Le < Lr)
           {
-            for(int i = 0; i < nk; i++)
+            for(int i = 0; i < nk; ++i)
             {
               tplex(i,jmax) = te[Ix[i]];
             }
@@ -658,7 +658,7 @@ NumericVector RcppOUPMLNelderMead(NumericVector tau, NumericVector z, NumericVec
           }
           else
           {
-            for(int i = 0; i < nk; i++)
+            for(int i = 0; i < nk; ++i)
             {
               tplex(i,jmax) = tr[Ix[i]];
             }
@@ -669,7 +669,7 @@ NumericVector RcppOUPMLNelderMead(NumericVector tau, NumericVector z, NumericVec
         //    reflection
         else if(Lmin <= Lr && Lr < Lpenult)
         {
-          for(int i = 0; i < nk; i++)
+          for(int i = 0; i < nk; ++i)
           {
             tplex(i,jmax) = tr[Ix[i]];
             tm[Ix[i]] = tbar[Ix[i]]+mu*(tplex(i,jmin)-tbar[Ix[i]]);
@@ -680,7 +680,7 @@ NumericVector RcppOUPMLNelderMead(NumericVector tau, NumericVector z, NumericVec
           double Lm = -NMLogLikelihood(tau,z,tm[0],tm[1],tm[2]);
           if(Lm < Lplex[jmin])
           {
-            for(int i = 0; i < nk; i++)
+            for(int i = 0; i < nk; ++i)
             {
               tplex(i,jmin) = tm[Ix[i]];
             }
@@ -691,14 +691,14 @@ NumericVector RcppOUPMLNelderMead(NumericVector tau, NumericVector z, NumericVec
         //    outside contraction
         else if(Lr < Lmax)
         {
-          for(int i = 0; i < nk; i++)
+          for(int i = 0; i < nk; ++i)
           {
             tc[Ix[i]] = tbar[Ix[i]]+chi*(tr[Ix[i]]-tbar[Ix[i]]);
           }
           double Lc = -NMLogLikelihood(tau,z,tc[0],tc[1],tc[2]);
           if(Lc < Lr)
           {
-            for(int i =0; i < nk; i++)
+            for(int i =0; i < nk; ++i)
             {
               tplex(i,jmax) = tc[Ix[i]];
             }
@@ -708,18 +708,18 @@ NumericVector RcppOUPMLNelderMead(NumericVector tau, NumericVector z, NumericVec
           //   shrink
           else
           {
-            for(int j = 0; j < jmin; j++)
+            for(int j = 0; j < jmin; ++j)
             {
-              for(int i = 0; i < nk; i++)
+              for(int i = 0; i < nk; ++i)
               {
                 ts[Ix[i]] = tplex(i,jmin)+sigma*(tplex(i,j)-tplex(i,jmin));
                 tplex(i,j) = ts[Ix[i]];
               }
               Lplex[j] = -NMLogLikelihood(tau,z,ts[0],ts[1],ts[2]);
             }
-            for(int j = jmin+1; j < nk+1; j++)
+            for(int j = jmin+1; j < nk+1; ++j)
             {
-              for(int i = 0; i < nk; i++)
+              for(int i = 0; i < nk; ++i)
               {
                 ts[Ix[i]] = tplex(i,jmin)+sigma*(tplex(i,j)-tplex(i,jmin));
                 tplex(i,j) = ts[Ix[i]];
@@ -732,14 +732,14 @@ NumericVector RcppOUPMLNelderMead(NumericVector tau, NumericVector z, NumericVec
         //    inside contraction
         else
         {
-          for(int i = 0; i < nk; i++)
+          for(int i = 0; i < nk; ++i)
           {
             tc[Ix[i]] = tbar[Ix[i]]+chi*(tplex(i,jmax)-tbar[Ix[i]]);
           }
           double Lc = -NMLogLikelihood(tau,z,tc[0],tc[1],tc[2]);
           if(Lc < Lmax)
           {
-            for(int i = 0; i < nk; i++)
+            for(int i = 0; i < nk; ++i)
             {
               tplex(i,jmax) = tc[Ix[i]];
             }
@@ -749,18 +749,18 @@ NumericVector RcppOUPMLNelderMead(NumericVector tau, NumericVector z, NumericVec
           //   shrink
           else
           {
-            for(int j = 0; j < jmin; j++)
+            for(int j = 0; j < jmin; ++j)
             {
-              for(int i = 0; i < nk; i++)
+              for(int i = 0; i < nk; ++i)
               {
                 ts[Ix[i]] = tplex(i,jmin)+sigma*(tplex(i,j)-tplex(i,jmin));
                 tplex(i,j) = ts[Ix[i]];
               }
               Lplex[j] = -NMLogLikelihood(tau,z,ts[0],ts[1],ts[2]);
             }
-            for(int j = jmin+1; j < nk+1; j++)
+            for(int j = jmin+1; j < nk+1; ++j)
             {
-              for(int i = 0; i < nk; i++)
+              for(int i = 0; i < nk; ++i)
               {
                 ts[Ix[i]] = tplex(i,jmin)+sigma*(tplex(i,j)-tplex(i,jmin));
                 tplex(i,j) = ts[Ix[i]];
@@ -773,9 +773,9 @@ NumericVector RcppOUPMLNelderMead(NumericVector tau, NumericVector z, NumericVec
         //   deviations
         tdev = 0;
         Ldev = 0;
-        for(int j = 0; j < nk+1; j++)
+        for(int j = 0; j < nk+1; ++j)
         {
-          for(int i = 0; i < nk; i++)
+          for(int i = 0; i < nk; ++i)
           {
             if(std::abs((tplex(i,j)-tbar[Ix[i]])/steps[Ix[i]]) > tdev)
             {
@@ -792,7 +792,7 @@ NumericVector RcppOUPMLNelderMead(NumericVector tau, NumericVector z, NumericVec
       }
       // new minimum
       Lprev = LnL;
-      for(int i = 0; i < nk; i++)
+      for(int i = 0; i < nk; ++i)
       {
         theta[Ix[i]] = tplex(i,jmin);
         steps[Ix[i]] = std::abs(theta[Ix[i]])*iota;
@@ -821,7 +821,7 @@ NumericMatrix RcppOUPMLGoodnessOfFit(NumericVector tau, NumericVector z, Numeric
   double invsq = 0.0;
   double sbmsq = 0.0;
   double sumlntau = 0.0;
-  for(std::size_t i = 0; i < m-1; i++)
+  for(std::size_t i = 0; i < m-1; ++i)
   {
     sum += z[i+1];
     invsq += z[i+1]*z[i+1];

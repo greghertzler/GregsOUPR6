@@ -1,7 +1,7 @@
 #include <Rcpp.h>
 using namespace Rcpp;
 #ifdef USE_DQRNG
-#include <dqrng.h>
+#include <xoshiro.h>
 #include <dqrng_distribution.h>
 #endif
 #if defined(USE_SITMO)
@@ -14,7 +14,21 @@ using namespace RcppParallel;
 #include <random>
 #include <cmath>
 #include <limits>
+#include <cstdint>
 #include "gammahertz.h"
+
+#if defined(USE_SITMO)
+namespace
+{
+  inline uint64_t mix_seed(std::size_t seed, std::size_t stream) {
+    uint64_t s = static_cast<uint64_t>(seed) ^
+      (static_cast<uint64_t>(stream) + 0x9e3779b97f4a7c15ULL);
+    s = (s ^ (s >> 30)) * 0xbf58476d1ce4e5b9ULL;
+    s = (s ^ (s >> 27)) * 0x94d049bb133111ebULL;
+    return s ^ (s >> 31);
+  }
+}
+#endif
 
 // roxygen (((((((((((((((((((((((((((((((((())))))))))))))))))))))))))))))))))
 
@@ -374,7 +388,7 @@ struct ROMCPMM : public Worker
   void operator()(std::size_t begin, std::size_t end) {
     double localMin = min;
     double localMax = max;
-    for(std::size_t i = begin; i < end; i++)
+    for(std::size_t i = begin; i < end; ++i)
     {
       if(matPaths[i] < localMin) { localMin = matPaths[i]; }
       if(matPaths[i] > localMax) { localMax = matPaths[i]; }
@@ -407,7 +421,7 @@ NumericVector RcppOUPMCMinMax(NumericVector matPaths)
 #else
   minmax[0] = std::numeric_limits<double>::infinity();
   minmax[1] = -std::numeric_limits<double>::infinity();
-  for(std::size_t i = 0; i < paths; i++)
+  for(std::size_t i = 0; i < paths; ++i)
   {
     if(matPaths[i] < minmax[0]) { minmax[0] = matPaths[i]; }
     if(matPaths[i] > minmax[1]) { minmax[1] = matPaths[i]; }
@@ -426,9 +440,9 @@ struct ROMCPSNdqrng : public RcppParallel::Worker {
     : stdnorm(stdnorm), seed(seed) {}
 
   void operator()(std::size_t begin, std::size_t end) {
-    auto rng = dqrng::generator<>(seed+begin);
+    dqrng::xoshiro256plus rng(seed);
     dqrng::normal_distribution dist(0.0,1.0);
-    for (std::size_t i = begin; i < end; i++) { stdnorm[i] = dist(*rng); }
+    for (std::size_t i = begin; i < end; ++i) { stdnorm[i] = dist(rng); }
   }
 };
 #endif
@@ -442,9 +456,10 @@ struct ROMCPSNcpp : public Worker
     : stdnorm(stdnorm), seed(seed) {}
 
   void operator()(std::size_t begin, std::size_t end) {
-    thread_local std::mt19937 rng(seed+begin);
+    std::seed_seq seq{static_cast<uint64_t>(seed), static_cast<uint64_t>(begin)};
+    std::mt19937 rng(seq);
     std::normal_distribution<double> dist(0.0,1.0);
-    for(std::size_t i = begin; i < end; i++) { stdnorm[i] = dist(rng); }
+    for(std::size_t i = begin; i < end; ++i) { stdnorm[i] = dist(rng); }
   }
 };
 
@@ -458,9 +473,13 @@ struct ROMCPSNsitmo : public Worker
     : stdnorm(stdnorm), seed(seed) {}
 
   void operator()(std::size_t begin, std::size_t end) {
-    sitmo::prng_engine rng(seed+begin);
-    std::normal_distribution<double> dist(0.0,1.0);
-    for(std::size_t i = begin; i < end; i++) { stdnorm[i] = dist(rng); }
+    sitmo::prng_engine rng(static_cast<uint32_t>(mix_seed(seed, begin)));
+#ifdef USE_DQRNG
+    dqrng::normal_distribution dist(0.0, 1.0);
+#else
+    std::normal_distribution<double> dist(0.0, 1.0);
+#endif
+    for(std::size_t i = begin; i < end; ++i) { stdnorm[i] = dist(rng); }
   }
 };
 #endif
@@ -478,35 +497,32 @@ struct ROMCPSNsitmo : public Worker
 // [[Rcpp::export]]
 NumericMatrix RcppOUPMCStandardNormal(std::size_t m, std::size_t skip, std::size_t paths, std::size_t seed, std::size_t engine)
 {
+  std::size_t rows = (m - 1)*skip;
+  std::size_t n = rows*paths;
+  NumericVector stdnorm(n);
 #ifdef USE_PARALLEL
 #ifdef USE_DQRNG
   if(engine < 2)
   {
-    std::size_t n = (m-1)*skip*paths;
-    NumericVector stdnorm(n);
     ROMCPSNdqrng worker(stdnorm,seed);
     parallelFor(0,n,worker);
-    stdnorm.attr("dim") = Dimension((m-1)*skip,paths);
+    stdnorm.attr("dim") = Dimension(rows,paths);
     return as<NumericMatrix>(stdnorm);
   }
 #endif
   if(engine < 3)
   {
-    std::size_t n = (m-1)*skip*paths;
-    NumericVector stdnorm(n);
     ROMCPSNcpp worker(stdnorm,seed);
     parallelFor(0,n,worker);
-    stdnorm.attr("dim") = Dimension((m-1)*skip,paths);
+    stdnorm.attr("dim") = Dimension(rows,paths);
     return as<NumericMatrix>(stdnorm);
   }
 #ifdef USE_SITMO
   if(engine < 4)
   {
-    std::size_t n = (m-1)*skip*paths;
-    NumericVector stdnorm(n);
     ROMCPSNsitmo worker(stdnorm,seed);
     parallelFor(0,n,worker);
-    stdnorm.attr("dim") = Dimension((m-1)*skip,paths);
+    stdnorm.attr("dim") = Dimension(rows,paths);
     return as<NumericMatrix>(stdnorm);
   }
 #endif
@@ -514,46 +530,42 @@ NumericMatrix RcppOUPMCStandardNormal(std::size_t m, std::size_t skip, std::size
 #ifdef USE_DQRNG
   if(engine < 2)
   {
-    std::size_t n = (m-1)*skip*paths;
-    NumericVector stdnorm(n);
-    auto rng = dqrng::generator<>(seed);
+    dqrng::xoshiro256plus rng(seed);
     dqrng::normal_distribution dist(0.0,1.0);
-    for(std::size_t i = 0; i < n; i++) { stdnorm[i] = dist(*rng); }
-    stdnorm.attr("dim") = Dimension((m-1)*skip,paths);
+    for(std::size_t i = 0; i < n; ++i) { stdnorm[i] = dist(*rng); }
+    stdnorm.attr("dim") = Dimension(rows,paths);
     return as<NumericMatrix>(stdnorm);
   }
 #endif
   if(engine < 3)
   {
-    std::size_t n = (m-1)*skip*paths;
-    NumericVector stdnorm(n);
     std::mt19937 rng(seed);
     std::normal_distribution<double> dist(0.0,1.0);
-    for(std::size_t i = 0; i < n; i++) { stdnorm[i] = dist(rng); }
-    stdnorm.attr("dim") = Dimension((m-1)*skip,paths);
+    for(std::size_t i = 0; i < n; ++i) { stdnorm[i] = dist(rng); }
+    stdnorm.attr("dim") = Dimension(rows,paths);
     return as<NumericMatrix>(stdnorm);
   }
 #ifdef USE_SITMO
   if(engine < 4)
   {
-    std::size_t n = (m-1)*skip*paths;
-    NumericVector stdnorm(n);
-    sitmo::prng_engine rng(seed);
-    std::normal_distribution<double> dist(0.0,1.0);
-    for(std::size_t i = 0; i < n; i++) { stdnorm[i] = dist(rng); }
-    stdnorm.attr("dim") = Dimension((m-1)*skip,paths);
+    sitmo::prng_engine rng(static_cast<uint32_t>(mix_seed(seed, 0)));
+#ifdef USE_DQRNG
+    dqrng::normal_distribution dist(0.0, 1.0);
+#else
+    std::normal_distribution<double> dist(0.0, 1.0);
+#endif
+    for(std::size_t i = 0; i < n; ++i) { stdnorm[i] = dist(rng); }
+    stdnorm.attr("dim") = Dimension(rows,paths);
     return as<NumericMatrix>(stdnorm);
   }
 #endif
 #endif
-  std::size_t n = (m-1)*skip*paths;
-  NumericVector stdnorm(n);
   RNGScope scope;
   Environment base_env("package:base");
   Function set_seed = base_env["set.seed"];
   set_seed(seed);
   stdnorm = rnorm(n);
-  stdnorm.attr("dim") = Dimension((m-1)*skip,paths);
+  stdnorm.attr("dim") = Dimension(rows,paths);
   return as<NumericMatrix>(stdnorm);
 }
 
@@ -574,13 +586,13 @@ struct ROMCPFwRK : public Worker
     : stdnorm(stdnorm), forward(forward), x(x), m(m), skip(skip), dtau(dtau), rho(rho), mu(mu), H(H) {}
 
   void operator()(std::size_t begin, std::size_t end) {
-    for(std::size_t j = begin; j < end; j++)
+    for(std::size_t j = begin; j < end; ++j)
     {
       double y = x;
       forward(0,j) = y;
-      for(std::size_t i = 1; i < m; i++)
+      for(std::size_t i = 1; i < m; ++i)
       {
-        for(std::size_t p = 0; p < skip; p++)
+        for(std::size_t p = 0; p < skip; ++p)
         {
           std::size_t q = (i-1)*skip+p;
           double Heps = H*stdnorm(q,j);
@@ -615,13 +627,13 @@ struct ROMCPFwIE : public Worker
     : stdnorm(stdnorm), forward(forward), x(x), m(m), skip(skip), rho(rho), mu(mu), H(H), exprhodt(exprhodt) {}
 
   void operator()(std::size_t begin, std::size_t end) {
-    for(std::size_t j = begin; j < end; j++)
+    for(std::size_t j = begin; j < end; ++j)
     {
       double y = x;
       forward(0,j) = y;
-      for(std::size_t i = 1; i < m; i++)
+      for(std::size_t i = 1; i < m; ++i)
       {
-        for(std::size_t p = 0; p < skip; p++)
+        for(std::size_t p = 0; p < skip; ++p)
         {
           std::size_t q = (i-1)*skip+p;
           y = mu+(y-mu)*exprhodt+H*stdnorm(q,j);
@@ -663,13 +675,13 @@ NumericMatrix RcppOUPMCForwardPaths(NumericMatrix stdnorm, double x, std::size_t
       ROMCPFwRK worker(stdnorm, forward, x, m, skip, dtau, rho, mu, H);
       parallelFor(0, paths, worker);
 #else
-      for(std::size_t j = 0; j < paths; j++)
+      for(std::size_t j = 0; j < paths; ++j)
       {
         double y = x;
         forward(0,j) = y;
-        for(std::size_t i = 1; i < m; i++)
+        for(std::size_t i = 1; i < m; ++i)
         {
-          for(std::size_t p = 0; p < skip; p++)
+          for(std::size_t p = 0; p < skip; ++p)
           {
             std::size_t q = (i-1)*skip+p;
             double Heps = H*stdnorm(q,j);
@@ -697,13 +709,13 @@ NumericMatrix RcppOUPMCForwardPaths(NumericMatrix stdnorm, double x, std::size_t
       ROMCPFwIE worker(stdnorm, forward, x, m, skip, rho, mu, H, exprhodt);
       parallelFor(0, paths, worker);
 #else
-      for(std::size_t j = 0; j < paths; j++)
+      for(std::size_t j = 0; j < paths; ++j)
       {
         double y = x;
         forward(0,j) = y;
-        for(std::size_t i = 1; i < m; i++)
+        for(std::size_t i = 1; i < m; ++i)
         {
-          for(std::size_t p = 0; p < skip; p++)
+          for(std::size_t p = 0; p < skip; ++p)
           {
             std::size_t q = (i-1)*skip+p;
             y = mu+(y-mu)*exprhodt+H*stdnorm(q,j);
@@ -736,14 +748,14 @@ struct ROMCPBkRK : public Worker
     : stdnorm(stdnorm), backward(backward), y(y), m(m), skip(skip), dtau(dtau), rho(rho), mu(mu), H(H) {}
 
   void operator()(std::size_t begin, std::size_t end) {
-    for(std::size_t j = begin; j < end; j++)
+    for(std::size_t j = begin; j < end; ++j)
     {
       double x = y;
       std::size_t i = 0;
       backward(i,j) = x;
-      for(i = 1; i < m; i++)
+      for(i = 1; i < m; ++i)
       {
-        for(std::size_t p = 0; p < skip; p++)
+        for(std::size_t p = 0; p < skip; ++p)
         {
           std::size_t q = (i-1)*skip+p;
           double Heps = H*stdnorm(q,j);
@@ -778,13 +790,13 @@ struct ROMCPBkIE : public Worker
     : stdnorm(stdnorm), backward(backward), y(y), m(m), skip(skip), rho(rho), mu(mu), H(H), exprhods(exprhods) {}
 
   void operator()(std::size_t begin, std::size_t end) {
-    for(std::size_t j = begin; j < end; j++)
+    for(std::size_t j = begin; j < end; ++j)
     {
       double x = y;
       backward(0,j) = x;
-      for(std::size_t i = 1; i < m; i++)
+      for(std::size_t i = 1; i < m; ++i)
       {
-        for(std::size_t p = 0; p < skip; p++)
+        for(std::size_t p = 0; p < skip; ++p)
         {
           std::size_t q = (i-1)*skip+p;
           x = mu+(x-mu)*exprhods-H*stdnorm(q,j);
@@ -826,13 +838,13 @@ NumericMatrix RcppOUPMCBackwardPaths(NumericMatrix stdnorm, double y, std::size_
       ROMCPBkRK worker(stdnorm, backward, y, m, skip, dtau, rho, mu, H);
       parallelFor(0, paths, worker);
 #else
-      for(std::size_t j = 0; j < paths; j++)
+      for(std::size_t j = 0; j < paths; ++j)
       {
         double x = y;
         backward(0,j) = x;
-        for(std::size_t i = 1; i < m; i++)
+        for(std::size_t i = 1; i < m; ++i)
         {
-          for(std::size_t p = 0; p < skip; p++)
+          for(std::size_t p = 0; p < skip; ++p)
           {
             std::size_t q = (i-1)*skip+p;
             double Heps = H*stdnorm(q,j);
@@ -860,13 +872,13 @@ NumericMatrix RcppOUPMCBackwardPaths(NumericMatrix stdnorm, double y, std::size_
       ROMCPBkIE worker(stdnorm, backward, y, m, skip, rho, mu, H, exprhods);
       parallelFor(0, paths, worker);
 #else
-      for(std::size_t j = 0; j < paths; j++)
+      for(std::size_t j = 0; j < paths; ++j)
       {
         double x = y;
         backward(0,j) = x;
-        for(std::size_t i = 1; i < m; i++)
+        for(std::size_t i = 1; i < m; ++i)
         {
-          for(std::size_t p = 0; p < skip; p++)
+          for(std::size_t p = 0; p < skip; ++p)
           {
             std::size_t q = (i-1)*skip+p;
             x = mu+(x-mu)*exprhods-H*stdnorm(q,j);
@@ -900,7 +912,7 @@ struct ROMCPBdRK : public Worker
     : stdnorm(stdnorm), bndfpt(bndfpt), k(k), x(x), m(m), skip(skip), dtau(dtau), rho(rho), mu(mu), H(H) {}
 
   void operator()(std::size_t begin, std::size_t end) {
-    for(std::size_t j = begin; j < end; j++)
+    for(std::size_t j = begin; j < end; ++j)
     {
       double y = x;
       bndfpt(0,j) = y;
@@ -959,7 +971,7 @@ struct ROMCPBdIE : public Worker
     : stdnorm(stdnorm), bndfpt(bndfpt), k(k), x(x), m(m), skip(skip), dtau(dtau), rho(rho), mu(mu), H(H), exprhodt(exprhodt) {}
 
   void operator()(std::size_t begin, std::size_t end) {
-    for(std::size_t j = begin; j < end; j++)
+    for(std::size_t j = begin; j < end; ++j)
     {
       double y = x;
       bndfpt(0,j) = y;
@@ -1025,7 +1037,7 @@ NumericMatrix RcppOUPMCBoundedPaths(NumericMatrix stdnorm, double k, double x, s
       ROMCPBdRK worker(stdnorm, bndfpt, k, x, m, skip, dtau, rho, mu, H);
       parallelFor(0, paths, worker);
 #else
-      for(std::size_t j = 0; j < paths; j++)
+      for(std::size_t j = 0; j < paths; ++j)
       {
         double y = x;
         bndfpt(0,j) = y;
@@ -1075,7 +1087,7 @@ NumericMatrix RcppOUPMCBoundedPaths(NumericMatrix stdnorm, double k, double x, s
       ROMCPBdIE worker(stdnorm, bndfpt, k, x, m, skip, dtau, rho, mu, H, exprhodt);
       parallelFor(0, paths, worker);
 #else
-      for(std::size_t j = 0; j < paths; j++)
+      for(std::size_t j = 0; j < paths; ++j)
       {
         double y = x;
         bndfpt(0,j) = y;
@@ -1137,9 +1149,9 @@ struct ROMCPmvpPPP : public Worker
     : forward(forward), mvdpd(mvdpd), dens(dens), prob(prob), doub(doub), paths(paths), n(n), n0(n0), n1(n1), n2(n2), nn(nn), offset(offset), width(width), ymin(ymin), psi(psi) {}
 
   void operator()(std::size_t begin, std::size_t end) {
-    for(std::size_t i = begin; i < end; i++)
+    for(std::size_t i = begin; i < end; ++i)
     {
-      for(std::size_t j = 0; j < paths; j++)
+      for(std::size_t j = 0; j < paths; ++j)
       {
         mvdpd(i,0) += forward(i,j);
         mvdpd(i,1) += forward(i,j)*forward(i,j);
@@ -1154,7 +1166,7 @@ struct ROMCPmvpPPP : public Worker
         prob(i,nn-1) = dens(i,nn-1);
         doub(i,nn-1) = 0;
         dens(i,nn-1) = dens(i,nn-1)/width;
-        for(std::size_t j = nn-1; j > 0+offset; j--)
+        for(std::size_t j = nn-1; j > 0+offset; --j)
         {
           dens(i,j-1) = dens(i,j-1)/paths;
           prob(i,j-1) = prob(i,j)+dens(i,j-1);
@@ -1168,7 +1180,7 @@ struct ROMCPmvpPPP : public Worker
         prob(i,0) = dens(i,0);
         doub(i,0) = 0;
         dens(i,0) = dens(i,0)/width;
-        for(std::size_t j = 1; j < n+offset; j++)
+        for(std::size_t j = 1; j < n+offset; ++j)
         {
           dens(i,j) = dens(i,j)/paths;
           prob(i,j) = prob(i,j-1)+dens(i,j);
@@ -1176,7 +1188,7 @@ struct ROMCPmvpPPP : public Worker
           dens(i,j) = dens(i,j)/width;
         }
       }
-      for(std::size_t j = 0; j < n; j++)
+      for(std::size_t j = 0; j < n; ++j)
       {
         mvdpd(i,j+n0) = dens(i,j+offset);
         mvdpd(i,j+n1) = prob(i,j+offset);
@@ -1227,7 +1239,7 @@ NumericMatrix RcppOUPMCForwardCountY(NumericMatrix forward, NumericVector y, dou
   mvdpd(0,1) = 0;
   if(psi > 0)
   {
-    for(std::size_t j = n; j > 0; j--)
+    for(std::size_t j = n; j > 0; --j)
     {
       if(y[j-1] > x+0.5*width || y[j-1] <= x-0.5*width) { mvdpd(0,j-1+n0) = 0; }
       else { mvdpd(0,j-1+n0) = 1/width; }
@@ -1250,7 +1262,7 @@ NumericMatrix RcppOUPMCForwardCountY(NumericMatrix forward, NumericVector y, dou
   }
   else
   {
-    for(std::size_t j = 0; j < n; j++)
+    for(std::size_t j = 0; j < n; ++j)
     {
       if(y[j] < x-0.5*width || y[j] >= x+0.5*width) { mvdpd(0,j+n0) = 0; }
       else { mvdpd(0,j+n0) = 1/width; }
@@ -1275,9 +1287,9 @@ NumericMatrix RcppOUPMCForwardCountY(NumericMatrix forward, NumericVector y, dou
   ROMCPmvpPPP worker(forward, mvdpd, dens, prob, doub, paths, n, n0, n1, n2, nn, offset, width, ymin, psi);
   parallelFor(1, m, worker);
 #else
-  for(std::size_t i = 1; i < m; i++)
+  for(std::size_t i = 1; i < m; ++i)
   {
-    for(std::size_t j = 0; j < paths; j++)
+    for(std::size_t j = 0; j < paths; ++j)
     {
       mvdpd(i,0) += forward(i,j);
       mvdpd(i,1) += forward(i,j)*forward(i,j);
@@ -1292,7 +1304,7 @@ NumericMatrix RcppOUPMCForwardCountY(NumericMatrix forward, NumericVector y, dou
       prob(i,nn-1) = dens(i,nn-1);
       doub(i,nn-1) = 0;
       dens(i,nn-1) = dens(i,nn-1)/width;
-      for(std::size_t j = nn-1; j > 0+offset; j--)
+      for(std::size_t j = nn-1; j > 0+offset; --j)
       {
         dens(i,j-1) = dens(i,j-1)/paths;
         prob(i,j-1) = prob(i,j)+dens(i,j-1);
@@ -1306,7 +1318,7 @@ NumericMatrix RcppOUPMCForwardCountY(NumericMatrix forward, NumericVector y, dou
       prob(i,0) = dens(i,0);
       doub(i,0) = 0;
       dens(i,0) = dens(i,0)/width;
-      for(std::size_t j = 1; j < n+offset; j++)
+      for(std::size_t j = 1; j < n+offset; ++j)
       {
         dens(i,j) = dens(i,j)/paths;
         prob(i,j) = prob(i,j-1)+dens(i,j);
@@ -1314,7 +1326,7 @@ NumericMatrix RcppOUPMCForwardCountY(NumericMatrix forward, NumericVector y, dou
         dens(i,j) = dens(i,j)/width;
       }
     }
-    for(std::size_t j = 0; j < n; j++)
+    for(std::size_t j = 0; j < n; ++j)
     {
       mvdpd(i,j+n0) = dens(i,j+offset);
       mvdpd(i,j+n1) = prob(i,j+offset);
@@ -1351,9 +1363,9 @@ struct ROMCPoOOO : public Worker
     : backward(backward), dpo(dpo), dens(dens), prob(prob), optn(optn), paths(paths), n(n), n0(n0), n1(n1), n2(n2), nn(nn), offset(offset), width(width), xmin(xmin), phi(phi), rho(rho), r(r), ds(ds) {}
 
   void operator()(std::size_t begin, std::size_t end) {
-    for(std::size_t i = begin; i < end; i++)
+    for(std::size_t i = begin; i < end; ++i)
     {
-      for(std::size_t j = 0; j < paths; j++)
+      for(std::size_t j = 0; j < paths; ++j)
       {
           std::size_t bin = static_cast<std::size_t>((backward(i,j)-xmin)/width);
           dens(i,bin) += 1;
@@ -1364,7 +1376,7 @@ struct ROMCPoOOO : public Worker
         prob(i,0) = dens(i,0);
         optn(i,0) = 0;
         dens(i,0) = dens(i,0)/width;
-        for(std::size_t j = 1; j < n+offset; j++)
+        for(std::size_t j = 1; j < n+offset; ++j)
         {
           dens(i,j) = dens(i,j)/paths;
           prob(i,j) = prob(i,j-1)+dens(i,j);
@@ -1378,7 +1390,7 @@ struct ROMCPoOOO : public Worker
         prob(i,nn-1) = dens(i,nn-1);
         optn(i,nn-1) = 0;
         dens(i,nn-1) = dens(i,nn-1)/width;
-        for(std::size_t j = nn-1; j > 0+offset; j--)
+        for(std::size_t j = nn-1; j > 0+offset; --j)
         {
           dens(i,j-1) = dens(i,j-1)/paths;
           prob(i,j-1) = prob(i,j)+dens(i,j-1);
@@ -1387,7 +1399,7 @@ struct ROMCPoOOO : public Worker
         }
       }
       double exprhords= std::exp(-(rho+r)*i*ds);
-      for(std::size_t j = 0; j < n; j++)
+      for(std::size_t j = 0; j < n; ++j)
       {
         dpo(i,j+n0) = exprhords*dens(i,j+offset);
         dpo(i,j+n1) = exprhords*prob(i,j+offset);
@@ -1439,7 +1451,7 @@ NumericMatrix RcppOUPMCBackwardCountX(NumericMatrix backward, NumericVector x, d
   NumericMatrix dpo(m,3*n); // densities[,(0):(n-1)], probabilities[,(n):(2n-1)], doubleintegrals[,(2n):(3n-1)]
   if(phi > 0)
   {
-    for(std::size_t j = 0; j < n; j++)
+    for(std::size_t j = 0; j < n; ++j)
     {
       if(x[j] < y-0.5*width || x[j] >= y+0.5*width) { dpo(0,j+n0) = 0; }
       else { dpo(0,j+n0) = 1/width; }
@@ -1462,7 +1474,7 @@ NumericMatrix RcppOUPMCBackwardCountX(NumericMatrix backward, NumericVector x, d
   }
   else
   {
-    for(std::size_t j = n; j > 0; j--)
+    for(std::size_t j = n; j > 0; --j)
     {
       if(x[j-1] > y+0.5*width || x[j-1] <= y-0.5*width) { dpo(0,j-1+n0) = 0; }
       else { dpo(0,j-1+n0) = 1/width; }
@@ -1487,9 +1499,9 @@ NumericMatrix RcppOUPMCBackwardCountX(NumericMatrix backward, NumericVector x, d
   ROMCPoOOO worker(backward, dpo, dens, prob, optn, paths, n, n0, n1, n2, nn, offset, width, xmin, phi, rho, r, ds);
   parallelFor(1, m, worker);
 #else
-  for(std::size_t i = 1; i < m; i++)
+  for(std::size_t i = 1; i < m; ++i)
   {
-    for(std::size_t j = 0; j < paths; j++)
+    for(std::size_t j = 0; j < paths; ++j)
     {
       std::size_t bin = static_cast<int>((backward(i,j)-xmin)/width);
       dens(i,bin) += 1;
@@ -1500,7 +1512,7 @@ NumericMatrix RcppOUPMCBackwardCountX(NumericMatrix backward, NumericVector x, d
       prob(i,0) = dens(i,0);
       optn(i,0) = 0;
       dens(i,0) = dens(i,0)/width;
-      for(std::size_t j = 1; j < n+offset; j++)
+      for(std::size_t j = 1; j < n+offset; ++j)
       {
         dens(i,j) = dens(i,j)/paths;
         prob(i,j) = prob(i,j-1)+dens(i,j);
@@ -1514,7 +1526,7 @@ NumericMatrix RcppOUPMCBackwardCountX(NumericMatrix backward, NumericVector x, d
       prob(i,nn-1) = dens(i,nn-1);
       optn(i,nn-1) = 0;
       dens(i,nn-1) = dens(i,nn-1)/width;
-      for(std::size_t j = nn-1; j > 0+offset; j--)
+      for(std::size_t j = nn-1; j > 0+offset; --j)
       {
         dens(i,j-1) = dens(i,j-1)/paths;
         prob(i,j-1) = prob(i,j)+dens(i,j-1);
@@ -1523,7 +1535,7 @@ NumericMatrix RcppOUPMCBackwardCountX(NumericMatrix backward, NumericVector x, d
       }
     }
     double exprhords= std::exp(-(rho+r)*i*ds);
-    for(std::size_t j = 0; j < n; j++)
+    for(std::size_t j = 0; j < n; ++j)
     {
       dpo(i,j+n0) = exprhords*dens(i,j+offset);
       dpo(i,j+n1) = exprhords*prob(i,j+offset);
@@ -1550,9 +1562,9 @@ struct ROMCPpctpvPv : public Worker
   void operator()(std::size_t begin, std::size_t end) {
     if((x > k) || (x == k && k >= mu))
     {
-      for(std::size_t i = begin; i < end; i++)
+      for(std::size_t i = begin; i < end; ++i)
       {
-        for(std::size_t j = 0; j < paths; j++)
+        for(std::size_t j = 0; j < paths; ++j)
         {
           if(k >= forward(i,j)) { pctdp(i,4) += 1; }
         }
@@ -1561,9 +1573,9 @@ struct ROMCPpctpvPv : public Worker
     }
     else if((x < k) || (x == k && k < mu))
     {
-      for(std::size_t i = begin; i < end; i++)
+      for(std::size_t i = begin; i < end; ++i)
       {
-        for(std::size_t j = 0; j < paths; j++)
+        for(std::size_t j = 0; j < paths; ++j)
         {
           if(k <= forward(i,j)) { pctdp(i,4) += 1; }
         }
@@ -1614,9 +1626,9 @@ NumericMatrix RcppOUPMCForwardCountT(NumericMatrix forward, double k, double s, 
 #else
   if((x > k) || (x == k && k >= mu))
   {
-    for(std::size_t i = 1; i < m; i++)
+    for(std::size_t i = 1; i < m; ++i)
     {
-      for(std::size_t j = 0; j < paths; j++)
+      for(std::size_t j = 0; j < paths; ++j)
       {
         if(k >= forward(i,j)) { pctdp(i,4) += 1; }
       }
@@ -1625,9 +1637,9 @@ NumericMatrix RcppOUPMCForwardCountT(NumericMatrix forward, double k, double s, 
   }
   else if((x < k) || (x == k && k < mu))
   {
-    for(std::size_t i = 1; i < m; i++)
+    for(std::size_t i = 1; i < m; ++i)
     {
-      for(std::size_t j = 0; j < paths; j++)
+      for(std::size_t j = 0; j < paths; ++j)
       {
         if(k <= forward(i,j)) { pctdp(i,4) += 1; }
       }
@@ -1635,12 +1647,12 @@ NumericMatrix RcppOUPMCForwardCountT(NumericMatrix forward, double k, double s, 
     }
   }
 #endif
-  for(std::size_t i = 1; i < m-1; i++) { pctdp(i,3) = (pctdp(i+1,4)-pctdp(i-1,4))/(2*dt); }
+  for(std::size_t i = 1; i < m-1; ++i) { pctdp(i,3) = (pctdp(i+1,4)-pctdp(i-1,4))/(2*dt); }
   if(m > 1)
   {
     pctdp(m-1,3) = (pctdp(m-1,4)-pctdp(m-2,4))/dt;
     pinf = OUPVisitingTimeProbabilityInf(x,k,rho,mu,sigma);
-    for(std::size_t i = 1; i < m; i++)
+    for(std::size_t i = 1; i < m; ++i)
     {
       if(pctdp(0,1) < pctdp(i,3))
       {
@@ -1738,7 +1750,7 @@ struct ROMCPpctdp : public Worker
 
   void operator()(std::size_t begin, std::size_t end) {
     std::size_t cnt = 0;
-    for(std::size_t j = begin; j < end; j++)
+    for(std::size_t j = begin; j < end; ++j)
     {
       if(!Rcpp::traits::is_na<REALSXP>(fpt[j]))
       {
@@ -1776,7 +1788,7 @@ NumericMatrix RcppOUPMCBoundedCountT(NumericVector fpt, std::size_t m, double s,
   parallelFor(1, paths, worker);
 #else
   std::size_t cnt = 0;
-  for(std::size_t j = 0; j < paths; j++)
+  for(std::size_t j = 0; j < paths; ++j)
   {
     if(!Rcpp::traits::is_na<REALSXP>(fpt[j]))
     {
@@ -1791,7 +1803,7 @@ NumericMatrix RcppOUPMCBoundedCountT(NumericVector fpt, std::size_t m, double s,
   pctdp(0,3) /= paths;
   pctdp(0,4) = pctdp(0,3);
   pctdp(0,3) /= dt;
-  for(std::size_t i = 1; i < m; i++)
+  for(std::size_t i = 1; i < m; ++i)
   {
     pctdp(i,3) /= paths;
     pctdp(i,4) = pctdp(i-1,4) + pctdp(i,3);
@@ -1801,7 +1813,7 @@ NumericMatrix RcppOUPMCBoundedCountT(NumericVector fpt, std::size_t m, double s,
   pctdp(m-1,3) *= 2;
   if(m > 1)
   {
-    for(std::size_t i = 1; i < m; i++)
+    for(std::size_t i = 1; i < m; ++i)
     {
       if(pctdp(0,1) < pctdp(i,3))
       {
@@ -1901,9 +1913,9 @@ struct ROMCPheat : public Worker
     : matPaths(matPaths), heat(heat), dens(dens), paths(paths), n(n), offset(offset), width(width), zmin(zmin) {}
 
   void operator()(std::size_t begin, std::size_t end) {
-    for(std::size_t i = begin; i < end; i++)
+    for(std::size_t i = begin; i < end; ++i)
     {
-      for(std::size_t j = 0; j < paths; j++)
+      for(std::size_t j = 0; j < paths; ++j)
       {
         if(!NumericVector::is_na(matPaths(i,j)))
         {
@@ -1911,7 +1923,7 @@ struct ROMCPheat : public Worker
           dens(i,bin) += 1;
         }
       }
-      for(std::size_t j = 0; j < n; j++) { heat(i,j) = dens(i,j+offset)/(paths*width); }
+      for(std::size_t j = 0; j < n; ++j) { heat(i,j) = dens(i,j+offset)/(paths*width); }
     }
   }
 };
@@ -1945,7 +1957,7 @@ NumericMatrix RcppOUPMCHeatCountZ(NumericMatrix matPaths, NumericVector z)
   std::size_t offset = static_cast<int>((z[0]-zmin)/width);
   NumericMatrix dens(m,nn);
   NumericMatrix heat(m,n);
-  for(std::size_t j = 0; j < n; j++)
+  for(std::size_t j = 0; j < n; ++j)
   {
     if(z[j] < x-0.5*width || z[j] >= x+0.5*width) { heat(0,j) = 0; }
     else { heat(0,j) = 1/width; }
@@ -1954,9 +1966,9 @@ NumericMatrix RcppOUPMCHeatCountZ(NumericMatrix matPaths, NumericVector z)
   ROMCPheat worker(matPaths, heat, dens, paths, n, offset, width, zmin);
   parallelFor(1, m, worker);
 #else
-  for(std::size_t i = 1; i < m; i++)
+  for(std::size_t i = 1; i < m; ++i)
   {
-    for(std::size_t j = 0; j < paths; j++)
+    for(std::size_t j = 0; j < paths; ++j)
     {
       if(!NumericVector::is_na(matPaths(i,j)))
       {
@@ -1964,7 +1976,7 @@ NumericMatrix RcppOUPMCHeatCountZ(NumericMatrix matPaths, NumericVector z)
         dens(i,bin) += 1;
       }
     }
-    for(std::size_t j = 0; j < n; j++) { heat(i,j) = dens(i,j+offset)/(paths*width); }
+    for(std::size_t j = 0; j < n; ++j) { heat(i,j) = dens(i,j+offset)/(paths*width); }
   }
 #endif
   return heat;

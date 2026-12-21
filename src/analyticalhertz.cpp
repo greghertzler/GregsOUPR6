@@ -833,7 +833,7 @@ std::vector<double> OUPOptionMaxMin(double x, double y, double rho, double mu, d
       }
       else
       {
-        for(std::size_t i = 4; i > 1; i--)
+        for(std::size_t i = 4; i > 1; --i)
         {
           ts[i] = ts[i-1];
           Optn[i] = Optn[i-1];
@@ -960,7 +960,7 @@ double OUPPassageTimeModeSearch(double s, double x, double k, double omega, doub
         }
         else
         {
-          for(std::size_t r = 4; r > 0; r--)
+          for(std::size_t r = 4; r > 0; --r)
           {
             t[r+co] = t[r-1+co];
             Dens[r+co] = Dens[r-1+co];
@@ -1071,7 +1071,7 @@ double OUPPassageTimePctSearch(double s, double x, double k, double omega, doubl
           }
           else
           {
-            for(std::size_t i = 4; i > 0; i--)
+            for(std::size_t i = 4; i > 0; --i)
             {
               t[i] = t[i-1];
               Prob[i] = Prob[i-1];
@@ -1781,7 +1781,7 @@ NumericVector RcppOUPADecisionThreshold(double y, double rho, double mu, double 
       t[4] = env[1];
       dx = (Optn[4]+c)/2;
       m = 4;
-      for(int i = 4; i > 0; i--)
+      for(int i = 4; i > 0; --i)
       {
         x[i-1] = x[i]-dx;
         env = OUPOptionMaxMin(x[i-1],y,rho,mu,sigma,0.1,r,phi,b,c,env[1],1100,0,1);
@@ -1873,7 +1873,7 @@ NumericVector RcppOUPADecisionThreshold(double y, double rho, double mu, double 
       }
       else
       {
-        for(int i = 4; i > 0; i--)
+        for(int i = 4; i > 0; --i)
         {
           x[i] = x[i-1];
           Optn[i] = Optn[i-1];
