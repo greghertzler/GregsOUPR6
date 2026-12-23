@@ -4,7 +4,7 @@ Brownian Motion is constructed from stationary increments.
 
 ## Format
 
-csv file with 11001 rows and 4 columns
+csv file with 10002 rows and 4 columns
 
 ## Details
 

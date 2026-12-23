@@ -17,7 +17,6 @@ using namespace RcppParallel;
 #include <cstdint>
 #include "gammahertz.h"
 
-#if defined(USE_SITMO)
 namespace
 {
   inline uint64_t mix_seed(std::size_t seed, std::size_t stream) {
@@ -28,7 +27,6 @@ namespace
     return s ^ (s >> 31);
   }
 }
-#endif
 
 // roxygen (((((((((((((((((((((((((((((((((())))))))))))))))))))))))))))))))))
 
@@ -441,7 +439,7 @@ struct ROMCPSNdqrng : public RcppParallel::Worker {
     : stdnorm(stdnorm), seed(seed) {}
 
   void operator()(std::size_t begin, std::size_t end) {
-    dqrng::xoshiro256plus rng(seed);
+    dqrng::xoshiro256plus rng(static_cast<uint32_t>(mix_seed(seed, begin)));
     dqrng::normal_distribution dist(0.0,1.0);
     for (std::size_t i = begin; i < end; ++i) { stdnorm[i] = dist(rng); }
   }
@@ -531,7 +529,7 @@ NumericMatrix RcppOUPMCStandardNormal(std::size_t m, std::size_t skip, std::size
 #ifdef USE_DQRNG
   if(engine < 2)
   {
-    dqrng::xoshiro256plus rng(seed);
+    dqrng::xoshiro256plus rng(static_cast<uint32_t>(mix_seed(seed, 0)));
     dqrng::normal_distribution dist(0.0,1.0);
     for(std::size_t i = 0; i < n; ++i) { stdnorm[i] = dist(rng); }
     stdnorm.attr("dim") = Dimension(rows,paths);
@@ -554,7 +552,8 @@ NumericMatrix RcppOUPMCStandardNormal(std::size_t m, std::size_t skip, std::size
 #endif
   if(engine < 4)
   {
-    std::mt19937 rng(seed);
+    std::seed_seq seq{static_cast<uint64_t>(seed), static_cast<uint64_t>(0)};
+    std::mt19937 rng(seq);
     std::normal_distribution<double> dist(0.0,1.0);
     for(std::size_t i = 0; i < n; ++i) { stdnorm[i] = dist(rng); }
     stdnorm.attr("dim") = Dimension(rows,paths);
